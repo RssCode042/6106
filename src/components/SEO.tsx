@@ -1,7 +1,8 @@
 import { Helmet } from 'react-helmet-async';
+import { useLocation } from 'react-router-dom';
 
 export interface SEOProps {
-  title?: string;
+  title: string;
   description?: string;
   keywords?: string;
   canonicalUrl?: string;
@@ -10,7 +11,6 @@ export interface SEOProps {
   schema?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
-const DEFAULT_TITLE = 'Такси Стара Загора | Ен Такси 6106 – Денонощни услуги 24/7';
 const DEFAULT_DESCRIPTION = 'Поръчайте такси в Стара Загора бързо и лесно на 042 6106 или през мобилното ни приложение. Комфортни автомобили, изгодни тарифи и 24/7 обслужване.';
 const DEFAULT_KEYWORDS = 'такси Стара Загора, поръчка на такси 042 6106, Ен Такси 6106, таксиметрови услуги, градски превоз, трансфер летище София, трансфер Бургас, евтино такси Стара Загора, такси приложение';
 // Always read from env so staging builds and production never mix URLs
@@ -18,7 +18,7 @@ const SITE_URL = (import.meta.env.VITE_DOMAIN as string | undefined)?.replace(/;
 // Use a raster image for og:image — SVG is not supported by Facebook / Twitter
 const DEFAULT_OG_IMAGE = `${SITE_URL}/Ntaxi.webp`;
 const DEFAULT_LOGO = `${SITE_URL}/assets/logo.svg`
-// Main TaxiService & LocalBusiness JSON-LD Schema
+// Main TaxiService and LocalBusiness JSON-LD schema
 export const mainTaxiSchema = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -28,15 +28,33 @@ export const mainTaxiSchema = {
       'name': 'Ен Такси Стара Загора 6106',
       'alternateName': ['Такси Стара Загора', 'Taxi 6106 Stara Zagora', 'Ен Такси 6106'],
       'url': SITE_URL,
+      'image': DEFAULT_OG_IMAGE,
+      'description': DEFAULT_DESCRIPTION,
+      'provider': {
+        '@id': `${SITE_URL}/#localbusiness`
+      },
+      'areaServed': [
+        { '@type': 'City', 'name': 'Стара Загора' },
+        { '@type': 'City', 'name': 'Казанлък' },
+        { '@type': 'City', 'name': 'Раднево' },
+        { '@type': 'City', 'name': 'Чирпан' },
+        { '@type': 'City', 'name': 'София' },
+        { '@type': 'City', 'name': 'Пловдив' },
+        { '@type': 'City', 'name': 'Бургас' }
+      ],
+      'offers': {
+        '@id': `${SITE_URL}/#taxirates`
+      }
+    },
+    {
+      '@type': 'LocalBusiness',
+      '@id': `${SITE_URL}/#localbusiness`,
+      'name': 'Ен Такси Стара Загора 6106',
+      'url': SITE_URL,
       'telephone': '+359426106',
       'image': DEFAULT_OG_IMAGE,
       'logo': DEFAULT_LOGO,
       'priceRange': '€',
-      'description': DEFAULT_DESCRIPTION,
-      // 2. Свързване с физическия бизнес чрез provider
-      'provider': {
-        '@id': `${SITE_URL}/#localbusiness`
-      },
       'address': {
         '@type': 'PostalAddress',
         'addressLocality': 'Стара Загора',
@@ -49,15 +67,6 @@ export const mainTaxiSchema = {
         'latitude': 42.4258,
         'longitude': 25.6342
       },
-      'areaServed': [
-        { '@type': 'City', 'name': 'Стара Загора' },
-        { '@type': 'City', 'name': 'Казанлък' },
-        { '@type': 'City', 'name': 'Раднево' },
-        { '@type': 'City', 'name': 'Чирпан' },
-        { '@type': 'City', 'name': 'София' },
-        { '@type': 'City', 'name': 'Пловдив' },
-        { '@type': 'City', 'name': 'Бургас' }
-      ],
       'openingHoursSpecification': {
         '@type': 'OpeningHoursSpecification',
         'dayOfWeek': [
@@ -68,6 +77,7 @@ export const mainTaxiSchema = {
       },
       'hasOfferCatalog': {
         '@type': 'OfferCatalog',
+        '@id': `${SITE_URL}/#taxirates`,
         'name': 'Такси Тарифи Стара Загора',
         'itemListElement': [
           {
@@ -98,74 +108,57 @@ export const mainTaxiSchema = {
           }
         ]
       }
-    },
-    {
-      '@type': 'LocalBusiness',
-      '@id': `${SITE_URL}/#localbusiness`,
-      'name': 'Ен Такси Стара Загора 6106',
-      'url': SITE_URL,
-      'telephone': '+359426106',
-      'image': DEFAULT_OG_IMAGE,
-      'priceRange': '€',
-      'address': {
-        '@type': 'PostalAddress',
-        'addressLocality': 'Стара Загора',
-        'addressRegion': 'Стара Загора',
-        'postalCode': '6000',
-        'addressCountry': 'BG'
-      },
-      'geo': {
-        '@type': 'GeoCoordinates',
-        'latitude': 42.4258,
-        'longitude': 25.6342
-      }
     }
   ]
 };
 
 export default function SEO({
-  title = DEFAULT_TITLE,
+  title,
   description = DEFAULT_DESCRIPTION,
   keywords = DEFAULT_KEYWORDS,
-  canonicalUrl = SITE_URL,
+  canonicalUrl,
   ogImage = DEFAULT_OG_IMAGE,
   ogType = 'website',
   schema = mainTaxiSchema
 }: SEOProps) {
+  const { pathname } = useLocation();
+  // Ако не е подаден специфичен URL, сглобяваме пълния адрес от текущия път
+  const currentCanonical = canonicalUrl || `${SITE_URL}${pathname}`;
   const schemasToInject = Array.isArray(schema) ? schema : [schema];
 
   return (
     <Helmet>
       {/* Basic Metadata */}
-      <title>{title}</title>
-      <meta name="description" content={description} />
-      <meta name="keywords" content={keywords} />
-      <meta name="robots" content="index, follow, max-image-preview:large" />
-      <meta name="language" content="Bulgarian" />
-      <link rel="canonical" href={canonicalUrl} />
+      <title key="title">{title}</title>
+      <meta key="description" name="description" content={description} />
+      <meta key="keywords" name="keywords" content={keywords} />
+      <meta key="robots" name="robots" content="index, follow, max-image-preview:large" />
+      <meta key="language" name="language" content="Bulgarian" />
+      {/* Динамичен Canonical URL */}
+      <link key="canonical" rel="canonical" href={currentCanonical} />
 
       {/* Local Geo SEO Tags */}
-      <meta name="geo.region" content="BG-24" />
-      <meta name="geo.placename" content="Stara Zagora" />
-      <meta name="geo.position" content="42.4258;25.6342" />
-      <meta name="ICBM" content="42.4258, 25.6342" />
+      <meta key="geo-region" name="geo.region" content="BG-24" />
+      <meta key="geo-placename" name="geo.placename" content="Stara Zagora" />
+      <meta key="geo-position" name="geo.position" content="42.4258;25.6342" />
+      <meta key="icbm" name="ICBM" content="42.4258, 25.6342" />
 
       {/* Open Graph Tags */}
-      <meta property="og:site_name" content="Ен Такси Стара Загора 6106" />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
-      <meta property="og:type" content={ogType} />
-      <meta property="og:url" content={canonicalUrl} />
-      <meta property="og:image" content={ogImage} />
-      <meta property="og:image:width" content="1200" />
-      <meta property="og:image:height" content="640" />
-      <meta property="og:locale" content="bg_BG" />
+      <meta key="og-site-name" property="og:site_name" content="Ен Такси Стара Загора 6106" />
+      <meta key="og-title" property="og:title" content={title} />
+      <meta key="og-description" property="og:description" content={description} />
+      <meta key="og-type" property="og:type" content={ogType} />
+      <meta key="og-url" property="og:url" content={currentCanonical} />
+      <meta key="og-image" property="og:image" content={ogImage} />
+      <meta key="og-image-width" property="og:image:width" content="1200" />
+      <meta key="og-image-height" property="og:image:height" content="640" />
+      <meta key="og-locale" property="og:locale" content="bg_BG" />
 
       {/* Twitter Cards */}
-      <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={title} />
-      <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={ogImage} />
+      <meta key="twitter-card" name="twitter:card" content="summary_large_image" />
+      <meta key="twitter-title" name="twitter:title" content={title} />
+      <meta key="twitter-description" name="twitter:description" content={description} />
+      <meta key="twitter-image" name="twitter:image" content={ogImage} />
 
       {/* Injected Schema.org JSON-LD */}
       {schemasToInject.map((s, idx) => (

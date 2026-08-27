@@ -12,16 +12,19 @@ import { Clock, Euro, Gauge, ReceiptText, Smartphone, CheckCircle2, PhoneCall, P
 
 
 export default function ApplicationPage() {
+    const { lang } = useLanguage();
+
+    const pageTitle = lang === 'en'
+      ? 'Download En Taxi App | App Store & Google Play'
+      : 'Свали Ен Такси Приложение | App Store & Google Play';
+    const pageDescription = lang === 'en'
+      ? 'Mobile application for En Taxi Stara Zagora for iOS and Android.'
+      : 'Мобилното приложение на Ен Такси Стара Загора за iOS и Android.';
 
     function HeroApp() {
-      const { t, lang } = useLanguage();
+      const { t } = useLanguage();
       return (
         <section className="bg-gradient-to-br from-yellow-300 via-yellow to-yellow-600  px-6 py-5 ">
-         <SEO
-            title={lang === 'en' ? 'Download En Taxi App | App Store & Google Play' : 'Свали Ен Такси Приложение | App Store & Google Play'}
-            description={lang === 'en' ? 'Mobile application for En Taxi Stara Zagora for iOS and Android.' : 'Мобилното приложение на Ен Такси Стара Загора за iOS и Android.'}
-            canonicalUrl={`${import.meta.env.VITE_DOMAIN}/application`}
-          />
           <div className="max-w-7xl mx-auto flex flex-col items-center md:flex-row md:gap-8">
             <div className="text-center md:text-left md:basis-2/3 ">
               <span className="bg-accent text-white px-3 py-1 rounded-full text-xs font-bold uppercase"> {t('AppHeroBadge')}</span>
@@ -143,6 +146,8 @@ export default function ApplicationPage() {
                                         <img
                                             src={s.image}
                                             alt={s.title}
+                                          width={660}
+                                          height={1228}
                                             className="max-w-[250px] h-auto object-contain"
                                         />
                                     </div>
@@ -259,7 +264,7 @@ export default function ApplicationPage() {
             <a
               href="tel:+359426106"
               aria-label={t('ctaCallBtn')}
-              className="w-full bg-blue-900 hover:bg-blue-800 dark:bg-yellow dark:hover:bg-yellow/80 text-white dark:text-slate-950 font-extrabold py-4 px-6 rounded-lg text-base flex items-center justify-center gap-3 transition-all duration-200 shadow-lg shadow-blue-900/20 dark:shadow-yellow/10 active:scale-95 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group"
+              className="w-full bg-blue-900 hover:bg-blue-800 dark:bg-yellow dark:hover:bg-yellow/80 text-white dark:text-slate-950 font-extrabold py-4 px-6 rounded-lg text-base flex items-center justify-center gap-3 shadow-lg shadow-blue-900/20 dark:shadow-yellow/10 active:scale-95 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group"
             >
               <Phone className="w-5 h-5 animate-bounce" />
               <span>{t('ctaCallBtn')}</span>
@@ -281,6 +286,11 @@ export default function ApplicationPage() {
 }
     return (
         <>
+        <SEO
+          title={pageTitle}
+          description={pageDescription}
+          canonicalUrl={`${import.meta.env.VITE_DOMAIN}/application/`}
+        />
             <HeroApp />
             <Benefits />
             <HowItWork />

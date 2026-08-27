@@ -35,9 +35,9 @@ export default function Header() {
         {/* Desktop Menu */}
         <nav className="hidden md:flex gap-1.5 text-gray-700 dark:text-slate-200 items-center  p-1.5 rounded-lg ">
           <NavLink to="/" className={navLinkClass}>{t('navHome')}</NavLink>
-          <NavLink to="/application" className={navLinkClass}>{t('navApp')}</NavLink>
-          <NavLink to="/services" className={navLinkClass}>{t('navServices')}</NavLink>
-          <NavLink to="/contact" className={navLinkClass}>{t('navContact')}</NavLink>
+          <NavLink to="/application/" className={navLinkClass}>{t('navApp')}</NavLink>
+          <NavLink to="/services/" className={navLinkClass}>{t('navServices')}</NavLink>
+          <NavLink to="/contact/" className={navLinkClass}>{t('navContact')}</NavLink>
         </nav>
 
         <div className="flex items-center gap-2.5">
@@ -101,9 +101,9 @@ export default function Header() {
         {isOpen && (
           <nav className="absolute top-full left-0 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-xl border-b border-gray-100 dark:border-slate-800 p-4 flex flex-col gap-2 md:hidden animate-in fade-in slide-in-from-top-2 duration-200">
             <NavLink to="/" onClick={() => setIsOpen(false)} className={mobileNavLinkClass}>{t('navHome')}</NavLink>
-            <NavLink to="/application" onClick={() => setIsOpen(false)} className={mobileNavLinkClass}>{t('navApp')}</NavLink>
-            <NavLink to="/services" onClick={() => setIsOpen(false)} className={mobileNavLinkClass}>{t('navServices')}</NavLink>
-            <NavLink to="/contact" onClick={() => setIsOpen(false)} className={mobileNavLinkClass}>{t('navContact')}</NavLink>
+            <NavLink to="/application/" onClick={() => setIsOpen(false)} className={mobileNavLinkClass}>{t('navApp')}</NavLink>
+            <NavLink to="/services/" onClick={() => setIsOpen(false)} className={mobileNavLinkClass}>{t('navServices')}</NavLink>
+            <NavLink to="/contact/" onClick={() => setIsOpen(false)} className={mobileNavLinkClass}>{t('navContact')}</NavLink>
                         
             <a href={import.meta.env.VITE_PHONE_LINK} onClick={() => setIsOpen(false)} className="mt-2 w-full text-center bg-blue-900 dark:bg-amber-500 dark:text-slate-950 text-white py-3 rounded-xl font-bold shadow-md active:scale-98 transition-all duration-200">
               {t('navOrderNow')}

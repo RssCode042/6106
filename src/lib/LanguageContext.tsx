@@ -303,7 +303,7 @@ export const translations = {
     en: '"1 Tsar Simeon Veliki Blvd, Floor 2, Office 21, 6000 Stara Zagora, Bulgaria"'
   },
   footerMenu: { bg: 'Меню', en: 'Menu' },
-  footerServices: { bg: 'Услуги', en: 'Services' },
+  footerServices: { bg: 'За поръчка', en: 'For order' },
   footerNewBadge: { bg: 'Ново', en: 'New' },
   footerTerms: { bg: 'Общи условия', en: 'Terms & Conditions' },
   footerPrivacy: { bg: 'Политика за поверителност и бисквитки', en: 'Privacy & Cookie Policy' },

@@ -1,6 +1,7 @@
 import { MapPin, Phone, Mail, Clock,  CheckCircle2, } from 'lucide-react';
 import SEO from '../components/SEO';
 import { useLanguage } from '../lib/LanguageContext';
+import fleetImage from '../assets/AboutUs.webp';
 
 
 
@@ -18,7 +19,7 @@ export default function ContactPage() {
     'url': `${import.meta.env.VITE_DOMAIN}/contact`,
     'name': 'Контакти - Ен Такси Стара Загора',
     'mainEntity': {
-        '@type': 'TaxiService',
+        '@type': 'LocalBusiness',
         '@id': `${import.meta.env.VITE_DOMAIN}/#organization`,
         'name': 'Ен Такси Стара Загора',
         'telephone': '+359426106',
@@ -41,7 +42,7 @@ export default function ContactPage() {
             <SEO 
                 title={lang === 'en' ? "Contact & About Us | En Taxi Stara Zagora" : "Контакти и За Нас | Ен Такси Стара Загора"}
                 description={lang === 'en' ? "Contact En Taxi Stara Zagora. Order a taxi at 042 6106. Learn more about our 30+ years of reliable services." : "Свържете се с Ен Такси Стара Загора. Поръчайте такси на 042 6106. Научете повече за нашите над 30 години опит."}
-                canonicalUrl={`${import.meta.env.VITE_DOMAIN}/contact`}
+                canonicalUrl={`${import.meta.env.VITE_DOMAIN}/contact/`}
                 schema={contactSchema}
             />
 
@@ -65,7 +66,7 @@ export default function ContactPage() {
                                             <a href="tel:0426106" className="text-2xl font-black text-gray-900 dark:text-slate-100 hover:text-blue-900 dark:hover:text-amber-400 transition-colors">
                                                 {t('contactPhoneVal')}
                                             </a>
-                                            <div className="grid grid-cols-2 gap-x-6 gap-y-2 mt-1">
+                                            <div className="flex flex-col gap-x-6 gap-y-2 mt-1">
                                                 {['0878 666106', '0895 666106', '0886 666106', '0884 666106', '0897 666106', '0898 666106'].map(phone => (
                                                     <a key={phone} href={`tel:${phone.replace(/\s/g, '')}`} className="text-lg font-semibold text-gray-700 dark:text-slate-300 hover:text-blue-900 dark:hover:text-amber-400 transition-colors">
                                                         {phone}
@@ -153,9 +154,11 @@ export default function ContactPage() {
                     </div>
                     <div className="w-full md:w-1/2 relative">
                         <div className="absolute inset-0 bg-blue-100 dark:bg-slate-800 rounded-lg transform translate-x-4 translate-y-4 -z-10"></div>
-                        <img 
-                            src="https://images.unsplash.com/random/" 
+                        <img
+                            src={fleetImage}
                             alt="Taxi fleet" 
+                            width={632}
+                            height={439}
                             className="rounded-lg shadow-xl border-4 border-white dark:border-slate-900 w-full object-cover h-[450px]"
                         />
                     </div>

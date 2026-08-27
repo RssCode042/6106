@@ -35,7 +35,7 @@ export default function Footer() {
                                 to={social.url} 
                                 target="_blank" 
                                 rel="noopener noreferrer" 
-                                className="flex items-center hover:opacity-80 transition-opacity"
+                                className="flex items-center hover:opacity-80 transition-opacity dark:fill-white"
                                 aria-label={social.alt}
                             >
                                 <img 
@@ -62,18 +62,23 @@ export default function Footer() {
                 <div>
                     <h3 className="font-bold text-lg mb-6 text-gray-900 dark:text-slate-100">{t('footerMenu')}</h3>
                     <ul className="space-y-4 text-gray-600 dark:text-slate-300">
-                        <li><Link to="/application" className="flex items-center gap-2 hover:text-blue-900 dark:hover:text-blue-700">{t('navApp')} <span className="bg-teal-500 text-white text-[10px] px-2 py-0.5 rounded-full">{t('footerNewBadge')}</span></Link></li>
-                        <li><Link to="/services" className="hover:text-blue-900 dark:hover:text-blue-700">{t('navServices')}</Link></li>
-                        <li><Link to="/contact" className="hover:text-blue-900 dark:hover:text-blue-700">{t('navContact')}</Link></li>
+                        <li><Link to="/application/" className="flex items-center gap-2 hover:text-blue-900 dark:hover:text-blue-700">{t('navApp')} <span className="bg-teal-500 text-white text-[10px] px-2 py-0.5 rounded-full">{t('footerNewBadge')}</span></Link></li>
+                        <li><Link to="/services/" className="hover:text-blue-900 dark:hover:text-blue-700">{t('navServices')}</Link></li>
+                        <li><Link to="/contact/" className="hover:text-blue-900 dark:hover:text-blue-700">{t('navContact')}</Link></li>
                     </ul>
                 </div>
 
                 <div>
                     <h3 className="font-bold text-lg mb-6 text-gray-900 dark:text-slate-100">{t('footerServices')}</h3>
                     <ul className="space-y-4 text-gray-600 dark:text-slate-300">
-                        <li><Link to="/services" className="hover:text-blue-900 dark:hover:text-blue-700">{t('srv1Title')}</Link></li>
-                        <li><Link to="/services" className="hover:text-blue-900 dark:hover:text-blue-700">{t('srv2Title')}</Link></li>
-                        <li><Link to="/services" className="hover:text-blue-900 dark:hover:text-blue-700">{t('srv3Title')}</Link></li>
+                        {['042 6106', '0888 666106','0878 666106', '0895 666106', '0886 666106', '0897 666106', '0898 666106'].map(phone => (
+                            <li className="flex items-center gap-2">
+                                <Phone className="w-4 h-4" />
+                         <a key={phone} href={`tel:${phone.replace(/\s/g, '')}`} className="text-md font-medium text-gray-700 dark:text-slate-300 hover:text-blue-900 dark:hover:text-amber-400 transition-colors">
+                         {phone}
+                         </a>
+                         </li>
+                          ))}
                     </ul>
                 </div>
             </div>
@@ -82,8 +87,8 @@ export default function Footer() {
                 <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between text-sm text-gray-400 dark:text-slate-400">
                     <p>{t('footerRights')}</p>
                     <div className="flex gap-6 mt-4 md:mt-0">
-                        <Link to="/terms" className="hover:text-white transition-colors">{t('footerTerms')}</Link>
-                        <Link to="/privacy" className="hover:text-white transition-colors">{t('footerPrivacy')}</Link>
+                        <Link to="/terms/" className="hover:text-white transition-colors">{t('footerTerms')}</Link>
+                        <Link to="/privacy/" className="hover:text-white transition-colors">{t('footerPrivacy')}</Link>
                     </div>
                 </div>
             </div>

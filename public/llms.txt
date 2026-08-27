@@ -13,9 +13,9 @@
 ## Връзки (Links)
 
 - [Home](https://6106.bg): Начална Страница
-- [Sevices](https://6106.bg/services): Услуги
-- [Application](https://6106.bg/application): Приложение
-- [Contact](https://6106.bg/contact): Връзки
+- [Sevices](https://6106.bg/services/): Услуги
+- [Application](https://6106.bg/application/): Приложение
+- [Contact](https://6106.bg/contact/): Връзки
 
 ## Мобилно приложение (Mobile App)
 Можете да свалите нашето безплатно мобилно приложение "Ен Такси" за iOS (Apple App Store) и Android (Google Play Store). 

@@ -11,10 +11,10 @@ export function getQrRedirectUrl(): string {
   if (typeof window !== 'undefined' && window.location && window.location.origin) {
     const origin = window.location.origin;
     if (origin && origin !== 'null' && origin !== 'about:srcdoc' && (origin.startsWith('http://') || origin.startsWith('https://'))) {
-      return `${origin}/download-app`;
+      return `${origin}/download-app/`;
     }
   }
-  return import.meta.env.VITE_QR_REDIRECT_URL || 'https://6106.bg/download-app';
+  return import.meta.env.VITE_QR_REDIRECT_URL || 'https://6106.bg/download-app/';
 }
 
 export default function QRCodeSection() {

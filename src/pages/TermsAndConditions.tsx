@@ -2,6 +2,7 @@
 import { FileText, Building2, AlertCircle, Scale } from 'lucide-react';
 
 import { useLanguage } from '../lib/LanguageContext';
+import SEO from '../components/SEO';
 
 export default function TermsAndConditions() {
     const { t, lang } = useLanguage();
@@ -14,6 +15,11 @@ export default function TermsAndConditions() {
 
     return (
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-16">
+            <SEO
+                title={lang === 'en' ? 'Terms and Conditions | En Taxi 6106' : 'Общи условия | Ен Такси 6106'}
+                description={lang === 'en' ? 'Terms and conditions for using the En Taxi 6106 website and services.' : 'Общи условия за използване на уебсайта и услугите на Ен Такси 6106.'}
+                canonicalUrl={`${import.meta.env.VITE_DOMAIN}/terms/`}
+            />
             
 
             <div className="bg-blue-900 dark:bg-slate-900 text-white rounded-lg p-10 md:p-16 mb-12 text-center relative overflow-hidden shadow-xl mt-4">

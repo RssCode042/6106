@@ -80,7 +80,7 @@ export default function ServicesPage() {
                 title={seoTitle}
                 description={seoDesc}
                 keywords="такси услуги Стара Загора, трансфер летище София, taxi services Stara Zagora, airport transfer Bulgaria"
-                canonicalUrl={`${import.meta.env.VITE_DOMAIN}/services`}
+                canonicalUrl={`${import.meta.env.VITE_DOMAIN}/services/`}
                 schema={servicesSchema}
             />
 

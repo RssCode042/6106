@@ -69,7 +69,7 @@ server.listen(0, async () => {
     });
     
     // The main routes to prerender
-    const routes = ['/', '/application', '/services', '/contact', '/download-app','/privacy', '/terms'];
+    const routes = ['/', '/application/', '/services/', '/contact/', '/download-app/','/privacy/', '/terms/'];
     
     for (const route of routes) {
       console.log(`Prerendering ${route}...`);
@@ -82,6 +82,20 @@ server.listen(0, async () => {
       await new Promise(resolve => setTimeout(resolve, 2500));
       
       let html = await page.content();
+
+      // Puppeteer adds localhost preload URLs for lazy chunks; they are invalid after deployment.
+      html = html.replace(/<link[^>]+rel="modulepreload"[^>]+href="http:\/\/localhost:[^"]+"[^>]*>\s*/gi, '');
+
+      // Keep the document title before third-party scripts in the head.
+      const headMatch = html.match(/<head>[\s\S]*?<\/head>/i);
+      const titleMatch = headMatch?.[0].match(/<title(?:\s[^>]*)?>[\s\S]*?<\/title>/i);
+      if (headMatch && titleMatch) {
+        const headWithoutTitle = headMatch[0].replace(titleMatch[0], '');
+        const firstScriptIndex = headWithoutTitle.search(/<script\b/i);
+        const titlePosition = firstScriptIndex >= 0 ? firstScriptIndex : headWithoutTitle.length;
+        const reorderedHead = `${headWithoutTitle.slice(0, titlePosition)}${titleMatch[0]}${headWithoutTitle.slice(titlePosition)}`;
+        html = html.replace(headMatch[0], reorderedHead);
+      }
       
       // Define path for the output HTML file
       let dir = distPath;
@@ -99,6 +113,19 @@ server.listen(0, async () => {
     }
     
     await browser.close();
+
+    // vite-plugin-sitemap removes trailing slashes from dynamic routes.
+    const sitemapPath = path.join(distPath, 'sitemap.xml');
+    let sitemap = fs.readFileSync(sitemapPath, 'utf8');
+    for (const route of routes.slice(1)) {
+      const routeWithoutSlash = route.slice(0, -1);
+      sitemap = sitemap.replace(
+        `<loc>https://6106.bg${routeWithoutSlash}</loc>`,
+        `<loc>https://6106.bg${route}</loc>`
+      );
+    }
+    fs.writeFileSync(sitemapPath, sitemap);
+
     console.log('Prerendering completed successfully.');
   } catch (error) {
     console.error('Prerendering failed:', error);

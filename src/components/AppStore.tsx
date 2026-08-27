@@ -7,7 +7,7 @@ export function isStoreUrlValid(url?: string | null): boolean {
   if (trimmed === '' || trimmed === '#' || trimmed === 'javascript:void(0)') {
     return false;
   }
-  return trimmed.startsWith('http://') || trimmed.startsWith('https://');
+  return trimmed.startsWith('http://') || trimmed.startsWith('https://'); 
 }
 
 export default function AppStore() {

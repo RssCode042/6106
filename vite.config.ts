@@ -3,12 +3,14 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer'
 import Sitemap from 'vite-plugin-sitemap'
+import cssInjectedByJsPlugin from 'vite-plugin-css-injected-by-js';
 
 export default defineConfig({
   base: '/',
   plugins: [
     react(), 
     tailwindcss(),
+    cssInjectedByJsPlugin(),
     ViteImageOptimizer({
       png: { quality: 80 },
       jpeg: { quality: 80 },
@@ -44,12 +46,12 @@ export default defineConfig({
     Sitemap({
       hostname: 'https://6106.bg',
       dynamicRoutes: [
-        '/services',
-        '/contact',
-        '/download-app',
-        '/application',
-        '/privacy',
-        '/terms'
+        '/services/',
+        '/contact/',
+        '/download-app/',
+        '/application/',
+        '/privacy/',
+        '/terms/'
       ]
     }),
   ],

@@ -1,8 +1,8 @@
 import { useState, Suspense, lazy } from "react";
 import { Building2, Plane, MapPin, Shield, Clock, Euro, Leaf, Sparkles, CreditCard, Smartphone, PhoneCall, CheckCircle2, ArrowRight, Phone, } from 'lucide-react';
 import SEO, { mainTaxiSchema } from "./components/SEO";
+import AnalyticsTracker from "./components/AnalyticsTracker";
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
-// import AnalyticsTracker from "./components/AnalyticsTracker";
 import { LanguageProvider, useLanguage } from "./lib/LanguageContext";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -103,7 +103,7 @@ function Services() {
           <h2 className="text-3xl md:text-4xl font-extrabold mt-2 text-gray-900 dark:text-slate-100 tracking-tight">{t('servicesTitle')}</h2>
         </div>
         <Link
-          to="/services"
+          to="/services/"
           className="inline-flex items-center gap-2 text-blue-900 dark:text-amber-400 font-bold hover:text-blue-700 dark:hover:text-amber-300 transition-colors group"
         >
           <span>{t('viewAllServices')}</span>
@@ -126,7 +126,7 @@ function Services() {
             </div>
 
               <Link
-                to="/services"
+                to="/services/"
                 className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-blue-900 dark:text-yellow hover:underline pt-4 border-t border-gray-100 dark:border-slate-800"
               >
                 <span>
@@ -456,7 +456,7 @@ function CallToAction() {
             <a
               href="tel:+359426106"
               aria-label={t('ctaCallBtn')}
-              className="w-full bg-blue-900 hover:bg-blue-800 dark:bg-yellow dark:hover:bg-yellow/80 text-white dark:text-slate-950 font-extrabold py-4 px-6 rounded-lg text-base flex items-center justify-center gap-3 transition-all duration-200 shadow-lg shadow-blue-900/20 dark:shadow-yellow/10 active:scale-95 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group"
+              className="w-full bg-blue-900 hover:bg-blue-800 dark:bg-yellow dark:hover:bg-yellow/80 text-white dark:text-slate-950 font-extrabold py-4 px-6 rounded-lg text-base flex items-center justify-center gap-3 shadow-lg shadow-blue-900/20 dark:shadow-yellow/10 active:scale-95 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group"
             >
               <Phone className="w-5 h-5 animate-bounce" />
               <span>{t('ctaCallBtn')}</span>
@@ -519,20 +519,20 @@ function App() {
       <LanguageProvider>
         <BrowserRouter basename="/">
           <div className="page min-h-screen bg-gray-50 text-gray-950 dark:bg-gray-950 dark:text-gray-50 translate-all duration-300">
-            {/* <AnalyticsTracker /> */}
             <Header />
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/" element={<Home />} />
-                <Route path="/services" element={<ServicesPage />} />
-                <Route path="/application" element={<ApplicationPage />} />
-                <Route path="/contact" element={<ContactUs />} />
-                <Route path="/download-app" element={<AppRedirectPage />} />
-                <Route path="/terms" element={<TermsAndConditions />} />
-                <Route path="/privacy" element={<PrivacyPolicy />} />
+                <Route path="/services/" element={<ServicesPage />} />
+                <Route path="/application/" element={<ApplicationPage />} />
+                <Route path="/contact/" element={<ContactUs />} />
+                <Route path="/download-app/" element={<AppRedirectPage />} />
+                <Route path="/terms/" element={<TermsAndConditions />} />
+                <Route path="/privacy/" element={<PrivacyPolicy />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>
+            <AnalyticsTracker />
             <Footer />
             <CookieConsent />
           </div>
