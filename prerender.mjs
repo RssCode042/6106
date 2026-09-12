@@ -69,7 +69,7 @@ server.listen(0, async () => {
     });
     
     // The main routes to prerender
-    const routes = ['/', '/application/', '/services/', '/contact/', '/download-app/','/privacy/', '/terms/'];
+    const routes = ['/', '/application', '/services', '/contact', '/download-app', '/privacy', '/terms'];
     
     for (const route of routes) {
       console.log(`Prerendering ${route}...`);
@@ -114,19 +114,27 @@ server.listen(0, async () => {
     
     await browser.close();
 
-    // vite-plugin-sitemap removes trailing slashes from dynamic routes.
-    const sitemapPath = path.join(distPath, 'sitemap.xml');
-    let sitemap = fs.readFileSync(sitemapPath, 'utf8');
-    for (const route of routes.slice(1)) {
-      const routeWithoutSlash = route.slice(0, -1);
-      sitemap = sitemap.replace(
-        `<loc>https://6106.bg${routeWithoutSlash}</loc>`,
-        `<loc>https://6106.bg${route}</loc>`
-      );
-    }
-    fs.writeFileSync(sitemapPath, sitemap);
-
     console.log('Prerendering completed successfully.');
+
+    // Fix sitemap.xml: ensure all non-root URLs have trailing slashes
+    // The vite-plugin-sitemap strips trailing slashes via path.parse()/join(),
+    // but IIS serves prerendered directories with trailing slashes, causing 301s.
+    const sitemapPath = path.join(distPath, 'sitemap.xml');
+    if (fs.existsSync(sitemapPath)) {
+      let sitemap = fs.readFileSync(sitemapPath, 'utf-8');
+      // Add trailing slash to <loc> URLs that don't already have one (skip root "/")
+      sitemap = sitemap.replace(
+        /<loc>(https?:\/\/[^<]+?)(?<!\/)(?=<\/loc>)/g,
+        (match, url) => {
+          // Don't double-slash the root URL (already ends with /)
+          const urlObj = new URL(url);
+          if (urlObj.pathname === '/') return match;
+          return `<loc>${url}/`;
+        }
+      );
+      fs.writeFileSync(sitemapPath, sitemap);
+      console.log('Sitemap fixed: trailing slashes added to all page URLs.');
+    }
   } catch (error) {
     console.error('Prerendering failed:', error);
     process.exit(1);

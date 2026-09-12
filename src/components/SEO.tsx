@@ -123,7 +123,9 @@ export default function SEO({
 }: SEOProps) {
   const { pathname } = useLocation();
   // Ако не е подаден специфичен URL, сглобяваме пълния адрес от текущия път
-  const currentCanonical = canonicalUrl || `${SITE_URL}${pathname}`;
+  // Ensure canonical always has trailing slash (matches IIS directory serving)
+  const normalizedPath = pathname.endsWith('/') ? pathname : `${pathname}/`;
+  const currentCanonical = canonicalUrl || `${SITE_URL}${normalizedPath}`;
   const schemasToInject = Array.isArray(schema) ? schema : [schema];
 
   return (

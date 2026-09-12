@@ -13,6 +13,7 @@ import AppStore from "./components/AppStore";
 import ApplicationPage from "./pages/ApplicationPage";
 import CookieConsent from "./components/CookieConsent";
 import { TARIFFS } from './lib/pricing';
+import ScrollToTop from './components/ScrollToTop';
 
 // Lazy-loaded pages — only downloaded when navigated to
 const AppRedirectPage = lazy(() => import('./pages/AppRedirect'));
@@ -103,7 +104,7 @@ function Services() {
           <h2 className="text-3xl md:text-4xl font-extrabold mt-2 text-gray-900 dark:text-slate-100 tracking-tight">{t('servicesTitle')}</h2>
         </div>
         <Link
-          to="/services/"
+          to="/services"
           className="inline-flex items-center gap-2 text-blue-900 dark:text-amber-400 font-bold hover:text-blue-700 dark:hover:text-amber-300 transition-colors group"
         >
           <span>{t('viewAllServices')}</span>
@@ -126,7 +127,7 @@ function Services() {
             </div>
 
               <Link
-                to="/services/"
+                to="/services"
                 className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-blue-900 dark:text-yellow hover:underline pt-4 border-t border-gray-100 dark:border-slate-800"
               >
                 <span>
@@ -518,17 +519,18 @@ function App() {
     <ThemeProvider>
       <LanguageProvider>
         <BrowserRouter basename="/">
+          <ScrollToTop />
           <div className="page min-h-screen bg-gray-50 text-gray-950 dark:bg-gray-950 dark:text-gray-50 translate-all duration-300">
             <Header />
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/" element={<Home />} />
-                <Route path="/services/" element={<ServicesPage />} />
-                <Route path="/application/" element={<ApplicationPage />} />
-                <Route path="/contact/" element={<ContactUs />} />
-                <Route path="/download-app/" element={<AppRedirectPage />} />
-                <Route path="/terms/" element={<TermsAndConditions />} />
-                <Route path="/privacy/" element={<PrivacyPolicy />} />
+                <Route path="/services" element={<ServicesPage />} />
+                <Route path="/application" element={<ApplicationPage />} />
+                <Route path="/contact" element={<ContactUs />} />
+                <Route path="/download-app" element={<AppRedirectPage />} />
+                <Route path="/terms" element={<TermsAndConditions />} />
+                <Route path="/privacy" element={<PrivacyPolicy />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>

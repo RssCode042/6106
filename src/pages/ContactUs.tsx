@@ -1,7 +1,9 @@
 import { MapPin, Phone, Mail, Clock,  CheckCircle2, } from 'lucide-react';
 import SEO from '../components/SEO';
 import { useLanguage } from '../lib/LanguageContext';
-import fleetImage from '../assets/AboutUs.webp';
+import fleetImage from '../assets/taxi_6106_fleet.webp';
+import taxiImage from '../assets/6106_taxi.webp';
+import taxi6106 from '../assets/taxi_stara_zagora.webp';
 
 
 
@@ -129,7 +131,20 @@ export default function ContactPage() {
 
                     {/* Contact Form Section */}
                     <div className="bg-white dark:bg-slate-900 rounded-lg shadow-md border border-gray-100 dark:border-slate-800 p-8 h-full flex flex-col">
-                       
+                       <img
+                            src={taxi6106}
+                            alt="Taxi fleet" 
+                            width={1200}
+                            height={671}
+                            className="rounded-lg shadow-xl border-4 border-white dark:border-slate-900 w-full object-cover h-[365px]"
+                        />
+                        <img
+                            src={taxiImage}
+                            alt="Taxi fleet" 
+                            width={1200}
+                            height={671}
+                            className="rounded-lg shadow-xl border-4 border-white dark:border-slate-900 w-full object-cover h-[365px]"
+                        />
                     </div>
                 </div>
 
@@ -157,8 +172,8 @@ export default function ContactPage() {
                         <img
                             src={fleetImage}
                             alt="Taxi fleet" 
-                            width={632}
-                            height={439}
+                            width={1200}
+                            height={671}
                             className="rounded-lg shadow-xl border-4 border-white dark:border-slate-900 w-full object-cover h-[450px]"
                         />
                     </div>

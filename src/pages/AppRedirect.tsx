@@ -45,6 +45,10 @@ export default function AppRedirectPage() {
   useEffect(() => {
     if (typeof navigator === 'undefined') return;
 
+    // Don't auto-redirect for search engine crawlers — let them index this page
+    const crawlerPattern = /Googlebot|bingbot|Baiduspider|YandexBot|Slurp|DuckDuckBot|facebookexternalhit/i;
+    if (crawlerPattern.test(navigator.userAgent)) return;
+
     const ua = navigator.userAgent || navigator.vendor || (window as unknown as { opera?: string }).opera || '';
     const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const isAndroid = /Android/i.test(ua);

@@ -8,23 +8,22 @@ export default function CookieConsent() {
     useEffect(() => {
         const consent = localStorage.getItem('cookie-consent-accepted');
         if (!consent) {
-            // Short delay for natural transition appearance
             const timer = setTimeout(() => {
                 setIsVisible(true);
-            }, 1000);
+            }, 500);
             return () => clearTimeout(timer);
         }
     }, []);
 
     const handleAcceptAll = () => {
         localStorage.setItem('cookie-consent-accepted', 'all');
-        updateConsent(true);
+        updateConsent(true); // Изпраща gtag('consent', 'update', granted)
         setIsVisible(false);
     };
 
     const handleAcceptNecessary = () => {
         localStorage.setItem('cookie-consent-accepted', 'necessary');
-        updateConsent(false);
+        updateConsent(false); // Изпраща gtag('consent', 'update', denied)
         setIsVisible(false);
     };
 
@@ -51,7 +50,7 @@ export default function CookieConsent() {
                         </button>
                     </div>
                     <p className="text-gray-600 text-sm leading-relaxed mb-4">
-                        Ние използваме бисквитки, за да подобрим Вашето преживяване на нашия уебсайт, да анализираме трафика и да персонализираме съдържанието. Научете повече в нашата политика за поверителност.
+                        Ние използваме бисквитки, за да подобрим Вашето преживяване на нашия уебсайт, да анализираме трафика и да персонализираме съдържанието.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-3">
                         <button 
