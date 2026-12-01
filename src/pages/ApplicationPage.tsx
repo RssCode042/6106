@@ -289,7 +289,7 @@ export default function ApplicationPage() {
         <SEO
           title={pageTitle}
           description={pageDescription}
-          canonicalUrl={`${import.meta.env.VITE_DOMAIN}/application/`}
+          canonicalUrl={`${import.meta.env.VITE_DOMAIN}/application`}
         />
             <HeroApp />
             <Benefits />

@@ -15,17 +15,24 @@ let analyticsInitialized = false;
 function sendPageView(pagePath: string, pageTitle?: string) {
   if (typeof window === 'undefined') return;
 
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({
-    event: 'virtual_page_view',
+  const pageViewParams = {
     page_path: pagePath,
     page_title: pageTitle || document.title,
     page_location: window.location.href
-  });
+  };
+
+  if (window.gtag) {
+    window.gtag('event', 'page_view', pageViewParams);
+    return;
+  }
+
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ event: 'page_view', ...pageViewParams });
 }
 
 /**
- * Initialize DataLayer, Consent Mode v2 defaults, and load GTM script.
+ * Ensure the dataLayer bridge exists. GTM is loaded once from index.html
+ * before React starts so consent defaults are applied early enough.
  */
 export function initAnalytics() {
   if (typeof window === 'undefined') return;
@@ -34,39 +41,10 @@ export function initAnalytics() {
 
   window.dataLayer = window.dataLayer || [];
 
-  function gtag(...args: unknown[]) {
-    window.dataLayer.push(args);
-  }
-  window.gtag = gtag;
-
-  // 1. Проверка на запазения избор
-  const savedConsent = localStorage.getItem('cookie-consent-accepted');
-  const isGranted = savedConsent === 'all';
-
-  // 2. Consent Mode v2 Default статус (Задължително ПРЕДИ зареждане на GTM)
-  gtag('consent', 'default', {
-    analytics_storage: isGranted ? 'granted' : 'denied',
-    ad_storage: isGranted ? 'granted' : 'denied',
-    ad_user_data: isGranted ? 'granted' : 'denied',
-    ad_personalization: isGranted ? 'granted' : 'denied',
-    functionality_storage: 'granted',
-    security_storage: 'granted',
-    wait_for_update: 500
-  });
-
-  gtag('js', new Date());
-
-  // 3. Зареждане САМО на GTM (Google Tag Manager)
-  if (GTM_CONTAINER_ID && !document.getElementById('gtm-script')) {
-    window.dataLayer.push({
-      'gtm.start': new Date().getTime(),
-      event: 'gtm.js'
-    });
-    const script = document.createElement('script');
-    script.id = 'gtm-script';
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`;
-    document.head.appendChild(script);
+  if (!window.gtag) {
+    window.gtag = (...args: unknown[]) => {
+      window.dataLayer.push(args);
+    };
   }
 }
 

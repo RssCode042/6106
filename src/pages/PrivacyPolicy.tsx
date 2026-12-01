@@ -15,7 +15,7 @@ export default function PrivacyPolicy() {
             <SEO
                 title={lang === 'en' ? 'Privacy Policy | En Taxi 6106' : 'Политика за поверителност | Ен Такси 6106'}
                 description={lang === 'en' ? 'Privacy policy for the En Taxi 6106 website and mobile application.' : 'Политика за поверителност на уебсайта и мобилното приложение на Ен Такси 6106.'}
-                canonicalUrl={`${import.meta.env.VITE_DOMAIN}/privacy/`}
+                canonicalUrl={`${import.meta.env.VITE_DOMAIN}/privacy`}
             />
 
 

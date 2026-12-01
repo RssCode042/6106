@@ -123,8 +123,8 @@ export default function SEO({
 }: SEOProps) {
   const { pathname } = useLocation();
   // Ако не е подаден специфичен URL, сглобяваме пълния адрес от текущия път
-  // Ensure canonical always has trailing slash (matches IIS directory serving)
-  const normalizedPath = pathname.endsWith('/') ? pathname : `${pathname}/`;
+  // Keep routed pages on their canonical no-slash URLs.
+  const normalizedPath = pathname === '/' ? pathname : pathname.replace(/\/+$/, '');
   const currentCanonical = canonicalUrl || `${SITE_URL}${normalizedPath}`;
   const schemasToInject = Array.isArray(schema) ? schema : [schema];
 

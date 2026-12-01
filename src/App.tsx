@@ -22,6 +22,8 @@ const ContactUs = lazy(() => import('./pages/ContactUs'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const TermsAndConditions = lazy(() => import('./pages/TermsAndConditions'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const RafflePage = lazy(() => import('./pages/RafflePage'));
+const RaffleDrawPage = lazy(() => import('./pages/RaffleDrawPage'));
 
 // Fallback shown while a lazy page chunk is loading
 function PageLoader() {
@@ -529,6 +531,8 @@ function App() {
                 <Route path="/application" element={<ApplicationPage />} />
                 <Route path="/contact" element={<ContactUs />} />
                 <Route path="/download-app" element={<AppRedirectPage />} />
+                <Route path="/tombola" element={<RafflePage />} />
+                <Route path="/tombola/draw" element={<RaffleDrawPage />} />
                 <Route path="/terms" element={<TermsAndConditions />} />
                 <Route path="/privacy" element={<PrivacyPolicy />} />
                 <Route path="*" element={<NotFoundPage />} />

@@ -44,7 +44,7 @@ export default function ContactPage() {
             <SEO 
                 title={lang === 'en' ? "Contact & About Us | En Taxi Stara Zagora" : "Контакти и За Нас | Ен Такси Стара Загора"}
                 description={lang === 'en' ? "Contact En Taxi Stara Zagora. Order a taxi at 042 6106. Learn more about our 30+ years of reliable services." : "Свържете се с Ен Такси Стара Загора. Поръчайте такси на 042 6106. Научете повече за нашите над 30 години опит."}
-                canonicalUrl={`${import.meta.env.VITE_DOMAIN}/contact/`}
+                canonicalUrl={`${import.meta.env.VITE_DOMAIN}/contact`}
                 schema={contactSchema}
             />
 

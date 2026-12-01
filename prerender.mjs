@@ -86,6 +86,10 @@ server.listen(0, async () => {
       // Puppeteer adds localhost preload URLs for lazy chunks; they are invalid after deployment.
       html = html.replace(/<link[^>]+rel="modulepreload"[^>]+href="http:\/\/localhost:[^"]+"[^>]*>\s*/gi, '');
 
+      // Keep only the static GTM loader from index.html in the generated pages.
+      html = html.replace(/<script[^>]+id="gtm-script"[^>]*><\/script>\s*/gi, '');
+      html = html.replace(/<script[^>]+src="https:\/\/www\.googletagmanager\.com\/gtag\/js[^>]*><\/script>\s*/gi, '');
+
       // Keep the document title before third-party scripts in the head.
       const headMatch = html.match(/<head>[\s\S]*?<\/head>/i);
       const titleMatch = headMatch?.[0].match(/<title(?:\s[^>]*)?>[\s\S]*?<\/title>/i);
@@ -97,16 +101,12 @@ server.listen(0, async () => {
         html = html.replace(headMatch[0], reorderedHead);
       }
       
-      // Define path for the output HTML file
-      let dir = distPath;
-      if (route !== '/') {
-        dir = path.join(distPath, route);
-        if (!fs.existsSync(dir)) {
-          fs.mkdirSync(dir, { recursive: true });
-        }
-      }
-      
-      fs.writeFileSync(path.join(dir, 'index.html'), html);
+      // Use flat files for routed pages so IIS does not add a trailing-slash redirect.
+      const outputPath = route === '/'
+        ? path.join(distPath, 'index.html')
+        : path.join(distPath, `${route.slice(1)}.html`);
+
+      fs.writeFileSync(outputPath, html);
       console.log(`Saved ${route}`);
       
       await page.close();
@@ -116,24 +116,17 @@ server.listen(0, async () => {
 
     console.log('Prerendering completed successfully.');
 
-    // Fix sitemap.xml: ensure all non-root URLs have trailing slashes
-    // The vite-plugin-sitemap strips trailing slashes via path.parse()/join(),
-    // but IIS serves prerendered directories with trailing slashes, causing 301s.
+    // Fix sitemap.xml: keep all non-root URLs on the no-slash canonical form.
     const sitemapPath = path.join(distPath, 'sitemap.xml');
     if (fs.existsSync(sitemapPath)) {
       let sitemap = fs.readFileSync(sitemapPath, 'utf-8');
-      // Add trailing slash to <loc> URLs that don't already have one (skip root "/")
+      // Remove trailing slashes from <loc> URLs, except for the root URL.
       sitemap = sitemap.replace(
-        /<loc>(https?:\/\/[^<]+?)(?<!\/)(?=<\/loc>)/g,
-        (match, url) => {
-          // Don't double-slash the root URL (already ends with /)
-          const urlObj = new URL(url);
-          if (urlObj.pathname === '/') return match;
-          return `<loc>${url}/`;
-        }
+        /<loc>(https?:\/\/[^<]+?)\/(?=<\/loc>)/g,
+        (match, url) => new URL(url).pathname === '/' ? match : `<loc>${url}`
       );
       fs.writeFileSync(sitemapPath, sitemap);
-      console.log('Sitemap fixed: trailing slashes added to all page URLs.');
+      console.log('Sitemap fixed: trailing slashes removed from page URLs.');
     }
   } catch (error) {
     console.error('Prerendering failed:', error);

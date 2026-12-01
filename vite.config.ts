@@ -7,6 +7,24 @@ import cssInjectedByJsPlugin from 'vite-plugin-css-injected-by-js';
 
 export default defineConfig({
   base: '/',
+  server: {
+    proxy: {
+      '/api-campaign': {
+        target: 'https://ntaxi-campaign.st-soft.eu',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api-campaign/, ''),
+      },
+    },
+  },
+  preview: {
+    proxy: {
+      '/api-campaign': {
+        target: 'https://ntaxi-campaign.st-soft.eu',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api-campaign/, ''),
+      },
+    },
+  },
   plugins: [
     react(), 
     tailwindcss(),
@@ -46,12 +64,12 @@ export default defineConfig({
     Sitemap({
       hostname: 'https://6106.bg',
       dynamicRoutes: [
-        '/services/',
-        '/contact/',
-        '/download-app/',
-        '/application/',
-        '/privacy/',
-        '/terms/'
+        '/services',
+        '/contact',
+        '/download-app',
+        '/application',
+        '/privacy',
+        '/terms'
       ]
     }),
   ],

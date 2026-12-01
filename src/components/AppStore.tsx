@@ -83,7 +83,7 @@ export default function AppStore() {
            </a>
            </div>
            
-             <div className="h-fit bg-white/80 rounded-lg flex flex-row p-4 mt-4 shadow-md max-w-[500px] gap-4 ">
+             {/* <div className="h-fit bg-white/80 rounded-lg flex flex-row p-4 mt-4 shadow-md max-w-[500px] gap-4 ">
               <div><AlertCircle className="text-blue-600 w-10  h-10 bg-blue-100  p-2 rounded-full" />
               </div>
               <div className="">
@@ -95,7 +95,7 @@ export default function AppStore() {
              </a>
              </div>
               </div>
-            </div>
+            </div> */}
              
              
              

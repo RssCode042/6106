@@ -85,7 +85,7 @@ export default function AppRedirectPage() {
       <SEO
         title={lang === 'en' ? 'Download En Taxi App | App Store & Google Play' : 'Свали Ен Такси Приложение | App Store & Google Play'}
         description={lang === 'en' ? 'Smart download page for En Taxi Stara Zagora mobile application for iOS and Android.' : 'Универсална страница за сваляне на мобилното приложение Ен Такси Стара Загора за iOS и Android.'}
-        canonicalUrl={`${import.meta.env.VITE_DOMAIN}/download-app/`}
+        canonicalUrl={`${import.meta.env.VITE_DOMAIN}/download-app`}
       />
 
       <div className="inline-flex items-center gap-2 bg-blue-50 dark:bg-slate-800 text-blue-900 dark:text-amber-400 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-6">
@@ -261,7 +261,7 @@ export default function AppRedirectPage() {
               </span>
             </div>
           )}
-          <div className="h-fit bg-white/80 rounded-lg flex flex-row p-4 mt-4 shadow-md max-w-[500px] gap-4 ">
+          {/* <div className="h-fit bg-white/80 rounded-lg flex flex-row p-4 mt-4 shadow-md max-w-[500px] gap-4 ">
               <div><AlertCircle className="text-blue-600 w-10  h-10 bg-blue-100  p-2 rounded-full" />
               </div>
               <div className="">
@@ -273,7 +273,7 @@ export default function AppRedirectPage() {
              </a>
              </div>
               </div>
-            </div>
+            </div> */}
           <div className="pt-2 text-xs text-gray-500 dark:text-slate-400">
             {lang === 'en'
               ? '* Scanning the QR code automatically redirects you to your respective official app store.'

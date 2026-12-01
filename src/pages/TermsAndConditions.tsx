@@ -18,7 +18,7 @@ export default function TermsAndConditions() {
             <SEO
                 title={lang === 'en' ? 'Terms and Conditions | En Taxi 6106' : 'Общи условия | Ен Такси 6106'}
                 description={lang === 'en' ? 'Terms and conditions for using the En Taxi 6106 website and services.' : 'Общи условия за използване на уебсайта и услугите на Ен Такси 6106.'}
-                canonicalUrl={`${import.meta.env.VITE_DOMAIN}/terms/`}
+                canonicalUrl={`${import.meta.env.VITE_DOMAIN}/terms`}
             />
             
 
