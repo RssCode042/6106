@@ -42,7 +42,7 @@ function Hero() {
   const { t, lang } = useLanguage();
   return (
     <section className="bg-gradient-to-br from-yellow-300 via-yellow to-yellow-600  flex items-center justify-center py-8 md:py-12">
-      <div className="max-w-7xl p-4 mx-auto flex items-center justify-between flex-col md:flex-row md:gap-8 ">
+      <div className="max-w-7xl p-4 mx-auto flex items-center justify-between flex-col md:flex-row gap-4 md:gap-8 ">
         <div className="max-w-fit text-center md:text-left">
           <span className="bg-accent text-white px-3 py-1 rounded-full text-xs font-bold uppercase"> {t('heroBadge')}</span>
           <h1 className="text-4xl md:text-5xl font-extrabold mt-4 leading-tight text-blue-950"> {t('heroTitle1')} <br className="hidden md:inline" />
@@ -79,7 +79,7 @@ function Hero() {
 }
 
 function Services() {
-  const { t ,lang} = useLanguage();
+  const { t, lang } = useLanguage();
   const services = [
     {
       title: t('srv1Title'),
@@ -128,20 +128,20 @@ function Services() {
               <p className="text-gray-600 dark:text-slate-300 text-base leading-relaxed">{s.desc}</p>
             </div>
 
-              <Link
-                to="/services"
-                className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-blue-900 dark:text-yellow hover:underline pt-4 border-t border-gray-100 dark:border-slate-800"
-              >
-                <span>
-                  {lang === 'bg' ? (
-                <>
-                  Детайли за такси услуги в Стара Загора.
-                </>
-              ) : (
-                <>
-                  Details on taxi services in Stara Zagora.
-                </>
-              )}
+            <Link
+              to="/services"
+              className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-blue-900 dark:text-yellow hover:underline pt-4 border-t border-gray-100 dark:border-slate-800"
+            >
+              <span>
+                {lang === 'bg' ? (
+                  <>
+                    Детайли за такси услуги в Стара Загора.
+                  </>
+                ) : (
+                  <>
+                    Details on taxi services in Stara Zagora.
+                  </>
+                )}
               </span>
               <span>→</span>
             </Link>
@@ -225,30 +225,30 @@ function Pricing() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 p-6 rounded-lg shadow-sm">
             <h3 className="text-xl md:text-2xl font-bold mb-6 text-gray-900 dark:text-slate-100">{t('pricingTableTitle')}</h3>
-            <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm">
-            <table className="w-full text-left text-sm text-gray-700 dark:text-slate-300">
-                            <thead className="bg-gray-50 dark:bg-slate-800/80 text-gray-900 dark:text-slate-100">
-                                <tr>
-                                    <th className="px-4 py-4 font-bold border-b border-gray-200 dark:border-slate-700 w-1/3"></th>
-                                    <th className="px-4 py-4 font-bold border-b border-gray-200 dark:border-slate-700 text-center w-1/3">{t('dayTariff')}</th>
-                                    <th className="px-4 py-4 font-bold border-b border-gray-200 dark:border-slate-700 text-center w-1/3">{t('nightTariff')}</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-gray-200 dark:divide-slate-700 bg-white dark:bg-slate-900">
-              {[
-                { label: t('pricePerKm'), daily: import.meta.env.VITE_DAY_PRICE_PER_KM_EUR + " EUR" , night: import.meta.env.VITE_NIGHT_PRICE_PER_KM_EUR + " EUR" },
-                { label: t('initialFee'), daily: import.meta.env.VITE_DAY_INITIAL_FEE_EUR + " EUR", night: import.meta.env.VITE_NIGHT_INITIAL_FEE_EUR + " EUR" },
-                { label: t('callFee'), daily: t('free'), night: t('free') },
-                { label: t('waitTime'), daily: import.meta.env.VITE_DAY_WAIT_FEE_EUR + " EUR", night: import.meta.env.VITE_NIGHT_WAIT_FEE_EUR + " EUR" },
-              ].map((item, idx) => (
-                                    <tr key={idx} className="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                                        <td className="px-4 py-4 font-semibold text-gray-900 dark:text-slate-200">{item.label}</td>
-                                        <td className="px-4 py-4 font-bold text-blue-900 dark:text-yellow text-center whitespace-nowrap">{item.daily}</td>
-                                        <td className="px-4 py-4 font-bold text-blue-900 dark:text-yellow text-center whitespace-nowrap">{item.night}</td>
-                                    </tr>
-                                ))}
-            </tbody>
-                        </table>
+            <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-slate-700 shadow-sm">
+              <table className="w-full text-left text-sm text-gray-700 dark:text-slate-300">
+                <thead className="bg-gray-50 dark:bg-slate-800/80 text-gray-900 dark:text-slate-100">
+                  <tr>
+                    <th className="px-4 py-4 font-bold border-b border-gray-200 dark:border-slate-700 w-1/3"></th>
+                    <th className="px-4 py-4 font-bold border-b border-gray-200 dark:border-slate-700 text-center w-1/3">{t('dayTariff')}</th>
+                    <th className="px-4 py-4 font-bold border-b border-gray-200 dark:border-slate-700 text-center w-1/3">{t('nightTariff')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200 dark:divide-slate-700 bg-white dark:bg-slate-900">
+                  {[
+                    { label: t('pricePerKm'), daily: import.meta.env.VITE_DAY_PRICE_PER_KM_EUR + " EUR", night: import.meta.env.VITE_NIGHT_PRICE_PER_KM_EUR + " EUR" },
+                    { label: t('initialFee'), daily: import.meta.env.VITE_DAY_INITIAL_FEE_EUR + " EUR", night: import.meta.env.VITE_NIGHT_INITIAL_FEE_EUR + " EUR" },
+                    { label: t('callFee'), daily: t('free'), night: t('free') },
+                    { label: t('waitTime'), daily: import.meta.env.VITE_DAY_WAIT_FEE_EUR + " EUR", night: import.meta.env.VITE_NIGHT_WAIT_FEE_EUR + " EUR" },
+                  ].map((item, idx) => (
+                    <tr key={idx} className="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
+                      <td className="px-4 py-4 font-semibold text-gray-900 dark:text-slate-200">{item.label}</td>
+                      <td className="px-4 py-4 font-bold text-blue-900 dark:text-yellow text-center whitespace-nowrap">{item.daily}</td>
+                      <td className="px-4 py-4 font-bold text-blue-900 dark:text-yellow text-center whitespace-nowrap">{item.night}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
             <p className="text-xs text-sky-700 dark:text-sky-600 mt-6 bg-blue-50 dark:bg-slate-800/80 border border-blue-100 dark:border-slate-700 p-4 rounded-lg">{t('tariffNotice')}</p>
           </div>
@@ -262,7 +262,7 @@ function Pricing() {
               <label htmlFor="wait-input" className="block mb-2 font-medium text-gray-700 dark:text-slate-200">{t('stay')}: <span className="font-bold text-blue-900 dark:text-amber-400">{wait} {t('min')}</span></label>
               <input id="wait-input" aria-label={t('stay')} type="range" min="0" max="60" value={wait} onChange={e => setWait(Number(e.target.value))} className="w-full mb-6 accent-blue-900 dark:accent-amber-400 cursor-pointer" />
 
-              <div className="flex bg-gray-200 dark:bg-slate-800 rounded-xl p-1 mb-6" role="group" aria-label="Tariff selection">
+              <div className="flex bg-gray-200 dark:bg-slate-800 rounded-lg p-1 mb-6" role="group" aria-label="Tariff selection">
                 <button aria-pressed={tariff === 'daily'} onClick={() => setTariff('daily')} className={`flex-1 py-2 rounded-lg font-bold text-xs transition-all duration-200 ${tariff === 'daily' ? 'bg-white dark:bg-yellow text-gray-900 dark:text-slate-950 shadow' : 'text-gray-600 dark:text-slate-300 hover:text-gray-900'}`}>{t('dayTariff')}</button>
                 <button aria-pressed={tariff === 'night'} onClick={() => setTariff('night')} className={`flex-1 py-2 rounded-lg font-bold text-xs transition-all duration-200 ${tariff === 'night' ? 'bg-white dark:bg-yellow text-gray-900 dark:text-slate-950 shadow' : 'text-gray-600 dark:text-slate-300 hover:text-gray-900'}`}>{t('nightTariff')}</button>
               </div>

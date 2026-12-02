@@ -130,7 +130,7 @@ export default function AppRedirectPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center bg-white dark:bg-slate-900 p-8 rounded-lg border border-gray-100 dark:border-slate-800 shadow-xl">
         {/* Left: QR Code Display */}
         <div className="flex flex-col items-center justify-center p-6 bg-gray-50 dark:bg-slate-800/80 rounded-lg border border-gray-100 dark:border-slate-700">
-          <div className="bg-white p-5 rounded-2xl shadow-md border border-gray-100 mb-4">
+          <div className="bg-white p-5 rounded-lg shadow-md border border-gray-100 mb-4">
             <QRCodeSVG
               value={qrRedirectUrl}
               size={200}
@@ -169,8 +169,8 @@ export default function AppRedirectPage() {
               rel="noopener noreferrer"
               className={`w-full p-4 rounded-lg flex items-center justify-between transition-all duration-200 border ${
                 detectedOS === 'ios'
-                  ? 'justify-center w-full  mt-3 text-white bg-black dark:bg-white dark:text-black h-14 rounded-xl hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group shadow-xl hover:shadow-blue-900/20'
-                  : ' justify-center w-full  mt-3 text-white bg-black dark:bg-white dark:text-black h-14 rounded-xl hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group shadow-xl hover:shadow-blue-900/20'
+                  ? 'justify-center w-full  mt-3 text-white bg-black dark:bg-white dark:text-black h-14 rounded-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group shadow-xl hover:shadow-blue-900/20'
+                  : ' justify-center w-full  mt-3 text-white bg-black dark:bg-white dark:text-black h-14 rounded-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group shadow-xl hover:shadow-blue-900/20'
               }`}
             >
               <div className="flex items-center gap-3">
@@ -214,8 +214,8 @@ export default function AppRedirectPage() {
               rel="noopener noreferrer"
               className={`w-full p-4 rounded-lg flex items-center justify-between transition-all duration-200 border ${
                 detectedOS === 'android'
-                  ? 'flex items-center justify-center w-full  mt-3 text-white bg-black dark:bg-white dark:text-black rounded-xl h-14 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group shadow-xl hover:shadow-blue-900/20'
-                  : 'flex items-center justify-center w-full  mt-3 text-white bg-black dark:bg-white dark:text-black rounded-xl h-14 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group shadow-xl hover:shadow-blue-900/20'
+                  ? 'flex items-center justify-center w-full  mt-3 text-white bg-black dark:bg-white dark:text-black rounded-lg h-14 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group shadow-xl hover:shadow-blue-900/20'
+                  : 'flex items-center justify-center w-full  mt-3 text-white bg-black dark:bg-white dark:text-black rounded-lg h-14 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group shadow-xl hover:shadow-blue-900/20'
               }`}
             >
               <div className="flex items-center gap-3">

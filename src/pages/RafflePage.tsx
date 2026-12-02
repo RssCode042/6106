@@ -5,7 +5,6 @@ import {
   Gift,
   CheckCircle2,
   ShieldCheck,
-  Car,
   AlertCircle,
   Sparkles,
   Trophy,
@@ -23,6 +22,8 @@ import {
 import SEO from '../components/SEO';
 import RaffleCountdown from '../components/RaffleCountdown';
 import RaffleDrum from '../components/RaffleDrum';
+import raffleIphone from '../assets/raffle-iphone.webp';
+import raffleGift from '../assets/raffle-gift.webp';
 import {
   parsePhoneFromUrl,
   initRaffle,
@@ -106,8 +107,8 @@ function renderWinnerSummary(item: RaffleWinnerItem | string, index: number): {
   const phoneDisplay = last4
     ? `•••• ${last4}`
     : rawPhone
-    ? rawPhone
-    : '—';
+      ? rawPhone
+      : '—';
   const rank = item.place ?? item.rank ?? item.position;
   return {
     prize,
@@ -334,8 +335,8 @@ export default function RafflePage() {
     state === 'not_started'
       ? null
       : state === 'awaiting_draw'
-      ? 0
-      : initData?.remainingSeconds ?? null;
+        ? 0
+        : initData?.remainingSeconds ?? null;
 
   const countdownLabel =
     state === 'not_started'
@@ -353,29 +354,42 @@ export default function RafflePage() {
       <main className="min-h-screen py-8 md:py-14 bg-gradient-to-b from-yellow-50 via-gray-50 to-white dark:from-gray-950 dark:via-slate-900 dark:to-black">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           {/* Hero Banner */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-yellow-400 via-amber-400 to-yellow-500 p-6 sm:p-10 text-blue-950 shadow-xl mb-10 border-2 border-yellow-300">
-            <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
-              <div className="max-w-xl text-center md:text-left">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-950 text-yellow-300 text-xs font-black uppercase tracking-wider mb-4 shadow">
-                  <Gift className="w-3.5 h-3.5" />
-                  Голяма кампания 6106 #{activeCampaignId}
+          <div className="relative overflow-hidden rounded-lg bg-[#FED500] p-6 sm:p-10 md:px-12 md:py-10 shadow-xl mb-10">
+            <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8 md:gap-6">
+              <div className="flex-1 flex flex-col items-center md:items-start text-center md:text-left">
+                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent border border-white/25 text-white text-xs sm:text-sm font-extrabold uppercase tracking-wide shadow-sm">
+                  <Gift className="w-4 h-4 stroke-[2.2]" />
+                  {CAMPAIGN_CONFIG.bannerBadge}
                 </span>
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-black leading-tight tracking-tight">
-                  Спечели {CAMPAIGN_CONFIG.prizeName}!
+
+                <h1 className="mt-5 text-3xl sm:text-4xl lg:text-[42px] font-extrabold leading-[1.15] tracking-tight text-brand">
+                  Свали, тръгни и спечели
+                  <br />
+                  {CAMPAIGN_CONFIG.prizeName}
                 </h1>
-                <p className="mt-4 text-base sm:text-lg text-blue-950/90 font-medium leading-relaxed">
-                  Пътувай удобно с такси в Стара Загора и спечели чисто нов телефон.
-                  <strong className="block mt-1 font-extrabold">
-                    Всяко реализирано пътуване с такси = 1 участие в жребия!
-                  </strong>
-                </p>
+
+                <div className="mt-8 md:mt-14 font-['Manrope',sans-serif] text-2xl sm:text-3xl lg:text-[34px] font-extrabold tracking-tight text-brand">
+                  {CAMPAIGN_CONFIG.campaignPeriod}
+                </div>
               </div>
 
-              <div className="flex-shrink-0 w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-blue-950/10 border-4 border-blue-950/20 flex flex-col items-center justify-center p-4 backdrop-blur shadow-inner">
-                <Smartphone className="w-14 h-14 sm:w-16 sm:h-16 text-blue-950 animate-pulse" />
-                <span className="text-[11px] font-extrabold uppercase mt-1 text-center tracking-wide">
-                  Смартфон
-                </span>
+              <div className="relative flex-shrink-0 flex items-center justify-center md:pr-3">
+                <img
+                  src={raffleIphone}
+                  alt={CAMPAIGN_CONFIG.prizeName}
+                  width={424}
+                  height={520}
+                  decoding="async"
+                  className="w-44 sm:w-52 md:w-56 h-auto object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.16)]"
+                />
+                <img
+                  src={raffleGift}
+                  alt="Коледен подарък"
+                  width={122}
+                  height={130}
+                  decoding="async"
+                  className="absolute -bottom-3 -right-3 sm:-bottom-4 sm:-right-4 w-20 sm:w-24 md:w-28 h-auto object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.22)] pointer-events-none"
+                />
               </div>
             </div>
           </div>
@@ -393,7 +407,7 @@ export default function RafflePage() {
           )}
 
           {/* Main Interactive Card */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-gray-100 dark:border-slate-800 p-6 sm:p-10 mb-12">
+          <div className="bg-white dark:bg-slate-900 rounded-lg shadow-xl border border-gray-100 dark:border-slate-800 p-6 sm:p-10 mb-12">
             {/* Loading State */}
             {isLoadingInit && (
               <div className="text-center py-12">
@@ -409,7 +423,7 @@ export default function RafflePage() {
 
             {/* Error Banner */}
             {!isLoadingInit && errorMessage && (
-              <div className="mb-6 p-4 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-2xl text-red-700 dark:text-red-300 text-sm flex items-start gap-3">
+              <div className="mb-6 p-4 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-300 text-sm flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <p>{errorMessage}</p>
@@ -419,7 +433,7 @@ export default function RafflePage() {
 
             {/* Status Info Banner */}
             {!isLoadingInit && statusMessage && (
-              <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-2xl text-blue-800 dark:text-blue-300 text-sm flex items-start gap-3">
+              <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg text-blue-800 dark:text-blue-300 text-sm flex items-start gap-3">
                 <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" />
                 <span>{statusMessage}</span>
               </div>
@@ -429,7 +443,7 @@ export default function RafflePage() {
             {!isLoadingInit && (!activePhone || initData?.status === 'error') && (
               <div>
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="p-3 bg-yellow-400/20 text-yellow-600 dark:text-yellow-400 rounded-2xl">
+                  <div className="p-3 bg-yellow-400/20 text-yellow-600 dark:text-yellow-400 rounded-lg">
                     <Smartphone className="w-7 h-7" />
                   </div>
                   <div>
@@ -437,13 +451,13 @@ export default function RafflePage() {
                       Проверка или записване в томболата
                     </h2>
                     <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-                      Въведете мобилния си номер, с който поръчвате такси в приложението или на 042 6106.
+                      Въведете мобилния си номер, с който поръчвате такси през мобилното приложение.
                     </p>
                   </div>
                 </div>
 
                 <form onSubmit={handlePhoneLookupSubmit} className="space-y-4">
-                  <div className="p-4 sm:p-5 bg-gray-50 dark:bg-slate-800/60 rounded-2xl border border-gray-200 dark:border-slate-700">
+                  <div className="p-4 sm:p-5 bg-gray-50 dark:bg-slate-800/60 rounded-lg border border-gray-200 dark:border-slate-700">
                     <label className="block text-xs uppercase font-bold text-gray-500 dark:text-gray-400 mb-2">
                       Мобилен номер
                     </label>
@@ -453,12 +467,12 @@ export default function RafflePage() {
                       onChange={(e) => setPhoneInput(e.target.value)}
                       placeholder="+359 888 123 456"
                       required
-                      className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 rounded-xl text-lg font-mono focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                      className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 rounded-lg text-lg font-mono focus:outline-none focus:ring-2 focus:ring-yellow-400"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 hover:from-yellow-300 hover:to-amber-400 text-blue-950 font-black text-lg uppercase tracking-wider shadow-lg transition-all flex items-center justify-center gap-2"
+                    className="w-full py-4 px-6 rounded-lg bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 hover:brightness-95 text-blue-950 font-black text-lg uppercase tracking-wider shadow-lg transition-all flex items-center justify-center gap-2"
                   >
                     <span>Продължи</span>
                   </button>
@@ -477,7 +491,7 @@ export default function RafflePage() {
                         return (
                           <div
                             key={idx}
-                            className="flex items-center justify-between p-3.5 rounded-xl bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700"
+                            className="flex items-center justify-between p-3.5 rounded-lg bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700"
                           >
                             <span className="font-semibold text-sm text-blue-950 dark:text-white">
                               {info.place ? `${info.place} ` : ''}
@@ -499,7 +513,7 @@ export default function RafflePage() {
             {!isLoadingInit && view === 'register' && activePhone && (
               <div>
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="p-3 bg-yellow-400/20 text-yellow-600 dark:text-yellow-400 rounded-2xl">
+                  <div className="p-3 bg-yellow-400/20 text-yellow-600 dark:text-yellow-400 rounded-lg">
                     <ShieldCheck className="w-7 h-7" />
                   </div>
                   <div>
@@ -514,7 +528,7 @@ export default function RafflePage() {
 
                 <form onSubmit={handleRegister} className="space-y-6">
                   {/* Recognized phone box */}
-                  <div className="p-4 sm:p-5 bg-gray-50 dark:bg-slate-800/60 rounded-2xl border border-gray-200 dark:border-slate-700">
+                  <div className="p-4 sm:p-5 bg-gray-50 dark:bg-slate-800/60 rounded-lg border border-gray-200 dark:border-slate-700">
                     <label className="block text-xs uppercase font-bold text-gray-500 dark:text-gray-400 mb-1">
                       Мобилен номер за участие в томболата
                     </label>
@@ -531,7 +545,7 @@ export default function RafflePage() {
 
                   {/* Two mandatory consents */}
                   <div className="space-y-4">
-                    <div className="p-4 bg-yellow-50/60 dark:bg-yellow-950/20 border border-yellow-200/80 dark:border-yellow-900/50 rounded-2xl transition-colors hover:border-yellow-400">
+                    <div className="p-4 bg-yellow-50/60 dark:bg-yellow-950/20 border border-yellow-200/80 dark:border-yellow-900/50 rounded-lg transition-colors hover:border-yellow-400">
                       <label className="flex items-start gap-3 cursor-pointer">
                         <input
                           type="checkbox"
@@ -551,7 +565,7 @@ export default function RafflePage() {
                       </label>
                     </div>
 
-                    <div className="p-4 bg-yellow-50/60 dark:bg-yellow-950/20 border border-yellow-200/80 dark:border-yellow-900/50 rounded-2xl transition-colors hover:border-yellow-400">
+                    <div className="p-4 bg-yellow-50/60 dark:bg-yellow-950/20 border border-yellow-200/80 dark:border-yellow-900/50 rounded-lg transition-colors hover:border-yellow-400">
                       <label className="flex items-start gap-3 cursor-pointer">
                         <input
                           type="checkbox"
@@ -580,7 +594,7 @@ export default function RafflePage() {
                       !phoneUseConsent ||
                       initData?.canRegister === false
                     }
-                    className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 hover:from-yellow-300 hover:to-amber-400 text-blue-950 font-black text-lg uppercase tracking-wider shadow-lg hover:shadow-yellow-400/20 active:scale-[0.99] transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full py-4 px-6 rounded-lg bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 hover:brightness-95 text-blue-950 font-black text-lg uppercase tracking-wider shadow-lg hover:shadow-yellow-400/20 active:scale-[0.99] transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? (
                       <>
@@ -602,11 +616,10 @@ export default function RafflePage() {
             {!isLoadingInit && view === 'participation' && initData && (
               <div className="text-center py-4 animate-fade-in">
                 <div
-                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center mx-auto mb-5 shadow ${
-                    state === 'awaiting_draw'
+                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center mx-auto mb-5 shadow ${state === 'awaiting_draw'
                       ? 'bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400'
                       : 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'
-                  }`}
+                    }`}
                 >
                   {state === 'awaiting_draw' ? (
                     <Clock className="w-10 h-10 sm:w-12 sm:h-12" />
@@ -634,8 +647,8 @@ export default function RafflePage() {
 
                 {/* Participation Stats */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto mb-6">
-                  <div className="p-4 bg-yellow-50 dark:bg-yellow-950/40 rounded-2xl border border-yellow-200 dark:border-yellow-800/80 flex items-center gap-3 text-left">
-                    <div className="p-3 bg-yellow-400/20 text-yellow-600 dark:text-yellow-400 rounded-xl">
+                  <div className="p-4 bg-yellow-50 dark:bg-yellow-950/40 rounded-lg border border-yellow-200 dark:border-yellow-800/80 flex items-center gap-3 text-left">
+                    <div className="p-3 bg-yellow-400/20 text-yellow-600 dark:text-yellow-400 rounded-lg">
                       <Ticket className="w-6 h-6" />
                     </div>
                     <div>
@@ -648,8 +661,8 @@ export default function RafflePage() {
                     </div>
                   </div>
 
-                  <div className="p-4 bg-gray-50 dark:bg-slate-800/70 rounded-2xl border border-gray-200 dark:border-slate-700 flex items-center gap-3 text-left">
-                    <div className="p-3 bg-blue-100 dark:bg-blue-950/60 text-blue-900 dark:text-blue-300 rounded-xl">
+                  <div className="p-4 bg-gray-50 dark:bg-slate-800/70 rounded-lg border border-gray-200 dark:border-slate-700 flex items-center gap-3 text-left">
+                    <div className="p-3 bg-blue-100 dark:bg-blue-950/60 text-blue-900 dark:text-blue-300 rounded-lg">
                       <CalendarClock className="w-6 h-6" />
                     </div>
                     <div>
@@ -670,23 +683,13 @@ export default function RafflePage() {
                   </p>
                 )}
 
-                <div className="p-4 bg-yellow-50 dark:bg-yellow-950/30 rounded-2xl border border-yellow-200 dark:border-yellow-800 max-w-md mx-auto mb-8 text-sm text-yellow-900 dark:text-yellow-200">
+                <div className="p-4 bg-yellow-50 dark:bg-yellow-950/30 rounded-lg border border-yellow-200 dark:border-yellow-800 max-w-md mx-auto mb-8 text-sm text-yellow-900 dark:text-yellow-200">
                   {state === 'awaiting_draw'
                     ? '⏳ Периодът за трупане на участия приключи. Вашите билети са заключени и очакват официалното теглене.'
-                    : '💡 Всяко следващо поръчано и завършено пътуване с такси 6106 автоматично ви добавя +1 участие в томболата!'}
+                    : '💡 Всяко следващо поръчано и завършено пътуване през мобилното приложение на Ен Такси 6106 автоматично ви добавя +1 участие в томболата!'}
                 </div>
 
                 <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
-                  {state !== 'awaiting_draw' && (
-                    <a
-                      href="tel:0426106"
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-blue-950 hover:bg-blue-900 text-white font-bold text-base transition shadow-md"
-                    >
-                      <Car className="w-5 h-5 text-yellow-400" />
-                      <span>Поръчай такси 042 6106</span>
-                    </a>
-                  )}
-
                   {activePhone && (
                     <button
                       type="button"
@@ -722,7 +725,7 @@ export default function RafflePage() {
               <div className="py-4 animate-fade-in">
                 {/* Personal Outcome */}
                 {initData.isWinner === true ? (
-                  <div className="text-center p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xl mb-8">
+                  <div className="text-center p-6 sm:p-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xl mb-8">
                     <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
                       <PartyPopper className="w-9 h-9 text-yellow-300 animate-bounce" />
                     </div>
@@ -742,7 +745,7 @@ export default function RafflePage() {
                           return (
                             <div
                               key={idx}
-                              className="p-3.5 rounded-2xl bg-white/15 backdrop-blur border border-white/25 flex items-center justify-center gap-2 font-bold"
+                              className="p-3.5 rounded-lg bg-white/15 backdrop-blur border border-white/25 flex items-center justify-center gap-2 font-bold"
                             >
                               <Award className="w-5 h-5 text-yellow-300 flex-shrink-0" />
                               <span>
@@ -760,7 +763,7 @@ export default function RafflePage() {
                     </p>
                   </div>
                 ) : (
-                  <div className="text-center p-6 rounded-3xl bg-gray-50 dark:bg-slate-800/60 border border-gray-200 dark:border-slate-700 mb-8">
+                  <div className="text-center p-6 rounded-lg bg-gray-50 dark:bg-slate-800/60 border border-gray-200 dark:border-slate-700 mb-8">
                     <div className="w-14 h-14 bg-blue-100 dark:bg-blue-900/40 text-blue-900 dark:text-yellow-400 rounded-full flex items-center justify-center mx-auto mb-3">
                       <Trophy className="w-7 h-7" />
                     </div>
@@ -783,7 +786,7 @@ export default function RafflePage() {
                 {/* Final Draw Metadata & Entry Count */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
                   {initData.isRegistered && (
-                    <div className="p-4 bg-yellow-50 dark:bg-yellow-950/30 rounded-2xl border border-yellow-200 dark:border-yellow-800 flex items-center gap-3">
+                    <div className="p-4 bg-yellow-50 dark:bg-yellow-950/30 rounded-lg border border-yellow-200 dark:border-yellow-800 flex items-center gap-3">
                       <Ticket className="w-6 h-6 text-yellow-600 dark:text-yellow-400 flex-shrink-0" />
                       <div>
                         <span className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold">
@@ -796,7 +799,7 @@ export default function RafflePage() {
                     </div>
                   )}
                   {initData.completedAtUtc && (
-                    <div className="p-4 bg-gray-50 dark:bg-slate-800/60 rounded-2xl border border-gray-200 dark:border-slate-700 flex items-center gap-3">
+                    <div className="p-4 bg-gray-50 dark:bg-slate-800/60 rounded-lg border border-gray-200 dark:border-slate-700 flex items-center gap-3">
                       <Clock className="w-6 h-6 text-blue-900 dark:text-blue-300 flex-shrink-0" />
                       <div>
                         <span className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold">
@@ -824,7 +827,7 @@ export default function RafflePage() {
                         return (
                           <div
                             key={idx}
-                            className="flex flex-wrap items-center justify-between gap-2 p-4 rounded-2xl bg-gradient-to-r from-yellow-50 to-amber-50/50 dark:from-slate-800 dark:to-slate-800/60 border border-yellow-200 dark:border-yellow-500/30"
+                            className="flex flex-wrap items-center justify-between gap-2 p-4 rounded-lg bg-gradient-to-r from-yellow-50 to-amber-50/50 dark:from-slate-800 dark:to-slate-800/60 border border-yellow-200 dark:border-yellow-500/30"
                           >
                             <div className="flex items-center gap-3">
                               <span className="w-8 h-8 rounded-full bg-yellow-400 text-blue-950 font-black text-sm flex items-center justify-center">
@@ -869,7 +872,7 @@ export default function RafflePage() {
                   </p>
 
                   {(info.startsAt || info.endsAt || info.drawAt) && (
-                    <div className="inline-flex flex-col sm:flex-row gap-3 text-xs sm:text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-slate-800/70 px-5 py-3.5 rounded-2xl border border-gray-200 dark:border-slate-700 mb-6">
+                    <div className="inline-flex flex-col sm:flex-row gap-3 text-xs sm:text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-slate-800/70 px-5 py-3.5 rounded-lg border border-gray-200 dark:border-slate-700 mb-6">
                       {info.startsAt && (
                         <span>
                           <strong>Начало:</strong> {info.startsAt}
@@ -891,7 +894,7 @@ export default function RafflePage() {
                   <div>
                     <Link
                       to="/"
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-blue-950 hover:bg-blue-900 text-white font-bold text-sm transition shadow-md"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-blue-950 hover:opacity-90 text-white font-bold text-sm transition shadow-md"
                     >
                       Към началната страница
                     </Link>
@@ -909,7 +912,7 @@ export default function RafflePage() {
           )}
 
           {/* Rules and FAQ */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-gray-100 dark:border-slate-800 shadow-md">
+          <div className="bg-white dark:bg-slate-900 rounded-lg p-6 sm:p-8 border border-gray-100 dark:border-slate-800 shadow-md">
             <h3 className="text-xl font-extrabold text-blue-950 dark:text-white mb-4 flex items-center gap-2">
               <Trophy className="w-5 h-5 text-yellow-500" />
               Правила на томболата
@@ -918,8 +921,7 @@ export default function RafflePage() {
               <li className="flex items-start gap-2">
                 <span className="font-bold text-yellow-500">1.</span>
                 <span>
-                  Всяко поръчано и успешно завършено пътуване с Ен Такси 6106 през мобилното приложение или на 042 6106
-                  носи 1 участие.
+                  Всяко поръчано и успешно завършено пътуване с Ен Такси 6106 през мобилното приложение носи 1 участие.
                 </span>
               </li>
               <li className="flex items-start gap-2">

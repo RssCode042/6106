@@ -57,7 +57,7 @@ export default function RaffleCountdown({
   if (secondsLeft <= 0) {
     return (
       <div className="flex justify-center">
-        <div className="inline-flex items-center gap-2.5 bg-amber-500/15 dark:bg-amber-400/15 text-amber-900 dark:text-amber-300 font-bold px-6 py-3.5 rounded-2xl shadow-sm border border-amber-400/50">
+        <div className="inline-flex items-center gap-2.5 bg-amber-500/15 dark:bg-amber-400/15 text-amber-900 dark:text-amber-300 font-bold px-6 py-3.5 rounded-lg shadow-sm border border-amber-400/50">
           <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400 animate-pulse" />
           <span>{endedText}</span>
         </div>
@@ -87,7 +87,7 @@ export default function RaffleCountdown({
         {timeBlocks.map((block) => (
           <div
             key={block.label}
-            className="flex flex-col items-center justify-center p-3 sm:p-4 bg-white dark:bg-slate-900 rounded-2xl shadow-md border border-yellow-300 dark:border-yellow-500/30"
+            className="flex flex-col items-center justify-center p-3 sm:p-4 bg-white dark:bg-slate-900 rounded-lg shadow-md border border-yellow-300 dark:border-yellow-500/30"
           >
             <span className="text-2xl sm:text-4xl font-extrabold text-blue-950 dark:text-yellow-400 font-mono">
               {String(block.value).padStart(2, '0')}

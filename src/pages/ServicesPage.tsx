@@ -105,7 +105,7 @@ export default function ServicesPage() {
                     >
                         <div>
                             <div className="flex justify-between items-start mb-6">
-                                <div className="w-14 h-14 bg-blue-50 dark:bg-slate-800 text-blue-900 dark:text-amber-400 rounded-2xl flex items-center justify-center group-hover:bg-blue-900 dark:group-hover:bg-amber-500 group-hover:text-white dark:group-hover:text-slate-950 transition-colors duration-300">
+                                <div className="w-14 h-14 bg-blue-50 dark:bg-slate-800 text-blue-900 dark:text-amber-400 rounded-lg flex items-center justify-center group-hover:bg-blue-900 dark:group-hover:bg-amber-500 group-hover:text-white dark:group-hover:text-slate-950 transition-colors duration-300">
                                     <s.icon className="w-7 h-7" />
                                 </div>
                                 <span className="bg-accent dark:bg-slate-800 text-white dark:text-accent border border-emerald-200 dark:border-slate-700 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider">

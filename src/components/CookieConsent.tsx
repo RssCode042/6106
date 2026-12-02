@@ -32,10 +32,10 @@ export default function CookieConsent() {
     return (
         <div 
             id="cookie-consent-popup"
-            className="fixed bottom-6 left-6 right-6 md:left-auto md:max-w-md bg-white border border-gray-100 shadow-2xl rounded-2xl p-6 z-50 transition-all duration-300 transform translate-y-0 animate-fade-in"
+            className="fixed bottom-6 left-6 right-6 md:left-auto md:max-w-md bg-white border border-gray-100 shadow-2xl rounded-lg p-6 z-50 transition-all duration-300 transform translate-y-0 animate-fade-in"
         >
             <div className="flex items-start gap-4">
-                <div className="p-3 bg-blue-50 rounded-xl text-blue-900">
+                <div className="p-3 bg-blue-50 rounded-lg text-blue-900">
                     <Cookie className="w-6 h-6" />
                 </div>
                 <div className="flex-1">
@@ -55,13 +55,13 @@ export default function CookieConsent() {
                     <div className="flex flex-col sm:flex-row gap-3">
                         <button 
                             onClick={handleAcceptNecessary}
-                            className="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold border border-gray-200 text-gray-700 hover:bg-gray-50 transition-all duration-200"
+                            className="flex-1 py-2.5 px-4 rounded-lg text-xs font-semibold border border-gray-200 text-gray-700 hover:bg-gray-50 transition-all duration-200"
                         >
                             Само необходими
                         </button>
                         <button 
                             onClick={handleAcceptAll}
-                            className="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold bg-blue-900 text-white hover:bg-blue-800 transition-all duration-200 shadow-sm"
+                            className="flex-1 py-2.5 px-4 rounded-lg text-xs font-semibold bg-blue-900 text-white hover:opacity-90 transition-all duration-200 shadow-sm"
                         >
                             Приемам всички
                         </button>

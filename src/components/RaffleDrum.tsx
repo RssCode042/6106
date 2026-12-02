@@ -122,7 +122,7 @@ export default function RaffleDrum({ campaignId, authToken, onWinnerSelected }: 
   }, []);
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-blue-950 via-slate-900 to-black p-6 md:p-10 border-4 border-yellow-400/80 shadow-2xl text-center text-white">
+    <div className="relative overflow-hidden rounded-lg bg-gradient-to-b from-blue-950 via-slate-900 to-black p-6 md:p-10 border-4 border-yellow-400/80 shadow-2xl text-center text-white">
       {/* Glow decorative orbs */}
       <div className="absolute -top-12 -left-12 w-40 h-40 bg-yellow-400/20 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-12 -right-12 w-40 h-40 bg-amber-500/20 rounded-full blur-3xl pointer-events-none" />
@@ -152,8 +152,8 @@ export default function RaffleDrum({ campaignId, authToken, onWinnerSelected }: 
 
       {/* The Drum Display */}
       <div className="relative mx-auto max-w-lg mb-8">
-        <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-yellow-500 via-amber-300 to-yellow-600 blur opacity-75 animate-pulse" />
-        <div className="relative bg-slate-950/90 rounded-2xl border-2 border-yellow-400 p-6 shadow-inner flex flex-col items-center justify-center min-h-[140px]">
+        <div className="absolute -inset-1 rounded-lg bg-gradient-to-r from-yellow-500 via-amber-300 to-yellow-600 blur opacity-75 animate-pulse" />
+        <div className="relative bg-slate-950/90 rounded-lg border-2 border-yellow-400 p-6 shadow-inner flex flex-col items-center justify-center min-h-[140px]">
           <span className="text-xs uppercase tracking-widest text-yellow-400/80 mb-2 font-mono">
             {isSpinning ? 'ВЪРТЕНЕ НА БАРАБАНА (POST /raffle/draw)...' : winner ? 'ПЕЧЕЛИВШ НОМЕР:' : 'ГОТОВНОСТ ЗА ТЕГЛЕНЕ'}
           </span>

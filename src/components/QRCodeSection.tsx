@@ -31,7 +31,7 @@ export default function QRCodeSection() {
   };
 
   return (
-    <div className="bg-gradient-to-br from-blue-900 to-indigo-950 dark:from-slate-900 dark:to-slate-950 text-white rounded-3xl p-8 md:p-10 shadow-2xl border border-blue-800/40 dark:border-slate-800 relative overflow-hidden my-12">
+    <div className="bg-gradient-to-br from-blue-900 to-indigo-950 dark:from-slate-900 dark:to-slate-950 text-white rounded-lg p-8 md:p-10 shadow-2xl border border-blue-800/40 dark:border-slate-800 relative overflow-hidden my-12">
       {/* Background Decorative Pattern */}
       <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-amber-500/10 dark:bg-amber-500/5 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -54,7 +54,7 @@ export default function QRCodeSection() {
           <div className="flex flex-wrap gap-3 pt-2">
             <button
               onClick={() => setShowModal(true)}
-              className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-sm transition-all duration-200 active:scale-95 flex items-center gap-2 shadow-lg shadow-amber-500/20"
+              className="bg-amber-500 hover:opacity-90 text-slate-950 font-extrabold px-5 py-2.5 rounded-lg text-sm transition-all duration-200 active:scale-95 flex items-center gap-2 shadow-lg shadow-amber-500/20"
             >
               <QrCode className="w-4 h-4" />
               <span>{lang === 'en' ? 'Enlarge QR Code' : 'Увеличи QR Кода'}</span>
@@ -62,7 +62,7 @@ export default function QRCodeSection() {
 
             <button
               onClick={handleCopyLink}
-              className="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 active:scale-95 flex items-center gap-2"
+              className="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 active:scale-95 flex items-center gap-2"
             >
               {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
               <span>{copied ? t('copied') : (lang === 'en' ? 'Copy Smart Link' : 'Копирай интелигентна връзка')}</span>
@@ -74,7 +74,7 @@ export default function QRCodeSection() {
         <div className="flex flex-col items-center justify-center">
           <div 
             onClick={() => setShowModal(true)}
-            className="bg-white p-4 rounded-2xl shadow-2xl border-4 border-amber-400/80 cursor-pointer hover:scale-105 transition-transform duration-300 group relative"
+            className="bg-white p-4 rounded-lg shadow-2xl border-4 border-amber-400/80 cursor-pointer hover:scale-105 transition-transform duration-300 group relative"
           >
             <QRCodeSVG
               value={redirectUrl}
@@ -90,7 +90,7 @@ export default function QRCodeSection() {
                 excavate: true,
               }}
             />
-            <div className="absolute inset-0 bg-blue-900/60 backdrop-blur-[2px] rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center text-white font-bold text-xs gap-1">
+            <div className="absolute inset-0 bg-blue-900/60 backdrop-blur-[2px] rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center text-white font-bold text-xs gap-1">
               <ExternalLink className="w-4 h-4" />
               <span>{lang === 'en' ? 'Click to zoom' : 'Увеличи'}</span>
             </div>
@@ -105,7 +105,7 @@ export default function QRCodeSection() {
       {/* QR Code Enlarge Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 rounded-3xl p-8 max-w-sm w-full shadow-2xl relative text-center border border-gray-100 dark:border-slate-800">
+          <div className="bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 rounded-lg p-8 max-w-sm w-full shadow-2xl relative text-center border border-gray-100 dark:border-slate-800">
             <button
               onClick={() => setShowModal(false)}
               className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-slate-200 p-1 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800"
@@ -113,14 +113,14 @@ export default function QRCodeSection() {
               <X className="w-6 h-6" />
             </button>
 
-            <div className="w-12 h-12 bg-blue-50 dark:bg-slate-800 text-blue-900 dark:text-amber-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <div className="w-12 h-12 bg-blue-50 dark:bg-slate-800 text-blue-900 dark:text-amber-400 rounded-lg flex items-center justify-center mx-auto mb-4">
               <QrCode className="w-6 h-6" />
             </div>
 
             <h3 className="text-xl font-extrabold mb-1">{t('qrCodeTitle')}</h3>
             <p className="text-xs text-gray-600 dark:text-slate-300 mb-6">{t('qrCodeDesc')}</p>
 
-            <div className="bg-white p-6 rounded-2xl shadow-inner border border-gray-200 mx-auto inline-block mb-4">
+            <div className="bg-white p-6 rounded-lg shadow-inner border border-gray-200 mx-auto inline-block mb-4">
               <QRCodeSVG
                 value={redirectUrl}
                 size={220}
@@ -144,7 +144,7 @@ export default function QRCodeSection() {
 
             <button
               onClick={handleCopyLink}
-              className="w-full bg-blue-900 dark:bg-amber-500 text-white dark:text-slate-950 font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition-all active:scale-95"
+              className="w-full bg-blue-900 dark:bg-amber-500 text-white dark:text-slate-950 font-bold py-3 rounded-lg text-sm flex items-center justify-center gap-2 transition-all active:scale-95"
             >
               {copied ? <Check className="w-4 h-4 text-emerald-400 dark:text-slate-950" /> : <Copy className="w-4 h-4" />}
               <span>{copied ? t('copied') : (lang === 'en' ? 'Copy Link' : 'Копирай линк')}</span>

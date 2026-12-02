@@ -14,15 +14,15 @@ export default function Header() {
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `relative px-4 py-2 text-sm font-semibold rounded-lg transition-all duration-200 ease-in-out ${
       isActive
-        ? 'bg-blue-900 text-white shadow-md shadow-blue-900/20 scale-105 dark:bg-blue-100 dark:text-slate-950 dark:shadow-amber-500/20'
-        : 'text-gray-700 dark:text-slate-200 hover:text-blue-900 dark:hover:text-blue-50 hover:bg-blue-50/80 dark:hover:bg-slate-800/80 active:scale-95'
+        ? 'bg-[#2A3182] text-white shadow-md shadow-[#2A3182]/20 scale-105 dark:bg-[#FED500] dark:text-[#2A3182] dark:shadow-[#FED500]/20'
+        : 'text-gray-700 dark:text-slate-200 hover:text-[#2A3182] dark:hover:text-[#FED500] hover:bg-[#2A3182]/10 dark:hover:bg-slate-800/80 active:scale-95'
     }`;
 
   const mobileNavLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center w-full px-4 py-3 rounded-xl font-semibold text-base transition-all duration-200 ${
+    `flex items-center w-full px-4 py-3 rounded-lg font-semibold text-base transition-all duration-200 ${
       isActive
-        ? 'bg-blue-900 text-white shadow-md shadow-blue-900/20 dark:bg-amber-500 dark:text-slate-950'
-        : 'text-gray-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-900 dark:hover:text-amber-400 active:bg-blue-100'
+        ? 'bg-[#2A3182] text-white shadow-md shadow-[#2A3182]/20 dark:bg-[#FED500] dark:text-[#2A3182] dark:shadow-[#FED500]/20'
+        : 'text-gray-700 dark:text-slate-200 hover:bg-[#2A3182]/10 dark:hover:bg-slate-800 hover:text-[#2A3182] dark:hover:text-[#FED500] active:bg-[#2A3182]/15 dark:active:bg-slate-700'
     }`;
 
   return (
@@ -31,9 +31,9 @@ export default function Header() {
         <Link to="/" className="flex items-center transition-transform duration-200 hover:scale-105 active:scale-95">
           <img src={theme === 'dark' ? logoDark : logo} alt="6106 Logo" title="Taxi 6106" width="128" height="40" className="h-8 w-auto filter dark:brightness-110" decoding="async" />
         </Link>
-    
+
         {/* Desktop Menu */}
-        <nav className="hidden md:flex gap-1.5 text-gray-700 dark:text-slate-200 items-center  p-1.5 rounded-lg ">
+        <nav className="hidden md:flex gap-1.5 text-gray-700 dark:text-slate-200 items-center p-1.5 rounded-lg">
           <NavLink to="/" className={navLinkClass}>{t('navHome')}</NavLink>
           <NavLink to="/application/" className={navLinkClass}>{t('navApp')}</NavLink>
           <NavLink to="/services/" className={navLinkClass}>{t('navServices')}</NavLink>
@@ -47,8 +47,8 @@ export default function Header() {
               onClick={() => setLang('bg')}
               className={`px-2.5 py-1 rounded-lg transition-all duration-200 flex items-center gap-1 ${
                 lang === 'bg'
-                  ? 'bg-blue-900 text-white shadow-sm dark:bg-blue-100 dark:text-slate-950'
-                  : 'text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white'
+                  ? 'bg-[#2A3182] text-white shadow-sm dark:bg-[#FED500] dark:text-[#2A3182]'
+                  : 'text-gray-600 dark:text-slate-300 hover:text-[#2A3182] dark:hover:text-[#FED500]'
               }`}
               title="Български"
               aria-label="Превключи на Български"
@@ -59,8 +59,8 @@ export default function Header() {
               onClick={() => setLang('en')}
               className={`px-2.5 py-1 rounded-lg transition-all duration-200 flex items-center gap-1 ${
                 lang === 'en'
-                  ? 'bg-blue-900 text-white shadow-sm dark:bg-blue-100 dark:text-slate-950'
-                  : 'text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white'
+                  ? 'bg-[#2A3182] text-white shadow-sm dark:bg-[#FED500] dark:text-[#2A3182]'
+                  : 'text-gray-600 dark:text-slate-300 hover:text-[#2A3182] dark:hover:text-[#FED500]'
               }`}
               title="English"
               aria-label="Switch to English"
@@ -77,19 +77,19 @@ export default function Header() {
             aria-label="Toggle theme"
           >
             {theme === 'dark' ? (
-              <Sun className="w-4 h-4 text-blue-100 animate-spin-slow" />
+              <Sun className="w-4 h-4 text-[#FED500] animate-spin-slow" />
             ) : (
-              <Moon className="w-4 h-4 text-blue-950" />
+              <Moon className="w-4 h-4 text-[#2A3182]" />
             )}
           </button>
 
-          <a href={import.meta.env.VITE_PHONE_LINK} className="hidden lg:block bg-blue-900 hover:bg-blue-800 dark:bg-blue-800 dark:hover:bg-blue-600  text-white px-5 py-2 rounded-lg font-bold text-sm shadow-sm transition-all duration-200 hover:scale-105 active:scale-95 whitespace-nowrap">
+          <a href={import.meta.env.VITE_PHONE_LINK} className="hidden lg:block bg-[#2A3182] hover:opacity-90 dark:bg-[#FED500] dark:text-[#2A3182] dark:hover:opacity-90 text-white px-5 py-2 rounded-lg font-bold text-sm shadow-sm transition-all duration-200 hover:scale-105 active:scale-95 whitespace-nowrap">
             {t('navOrderNow')}
           </a>
 
           {/* Mobile Hamburger */}
-          <button 
-            className="md:hidden p-2 text-gray-700 dark:text-slate-200 hover:text-blue-900 dark:hover:text-amber-400 hover:bg-blue-50 dark:hover:bg-slate-800 rounded-xl transition-all duration-200 active:scale-90" 
+          <button
+            className="md:hidden p-2 text-gray-700 dark:text-slate-200 hover:text-[#2A3182] dark:hover:text-[#FED500] hover:bg-[#2A3182]/10 dark:hover:bg-slate-800 rounded-lg transition-all duration-200 active:scale-90"
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle Menu"
           >
@@ -104,8 +104,8 @@ export default function Header() {
             <NavLink to="/application/" onClick={() => setIsOpen(false)} className={mobileNavLinkClass}>{t('navApp')}</NavLink>
             <NavLink to="/services/" onClick={() => setIsOpen(false)} className={mobileNavLinkClass}>{t('navServices')}</NavLink>
             <NavLink to="/contact/" onClick={() => setIsOpen(false)} className={mobileNavLinkClass}>{t('navContact')}</NavLink>
-                        
-            <a href={import.meta.env.VITE_PHONE_LINK} onClick={() => setIsOpen(false)} className="mt-2 w-full text-center bg-blue-900 dark:bg-amber-500 dark:text-slate-950 text-white py-3 rounded-xl font-bold shadow-md active:scale-98 transition-all duration-200">
+
+            <a href={import.meta.env.VITE_PHONE_LINK} onClick={() => setIsOpen(false)} className="mt-2 w-full text-center bg-[#2A3182] hover:opacity-90 dark:bg-[#FED500] dark:text-[#2A3182] dark:hover:opacity-90 text-white py-3 rounded-lg font-bold shadow-md active:scale-98 transition-all duration-200">
               {t('navOrderNow')}
             </a>
           </nav>
