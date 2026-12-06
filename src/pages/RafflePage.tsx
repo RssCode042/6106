@@ -22,7 +22,6 @@ import {
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import RaffleCountdown from '../components/RaffleCountdown';
-import RaffleDrum from '../components/RaffleDrum';
 import raffleIphone from '../assets/raffle-iphone.webp';
 import raffleGift from '../assets/raffle-gift.webp';
 import {
@@ -170,7 +169,6 @@ function getMessageStateInfo(state?: RaffleState, data?: RaffleInitResponse | nu
 
 export default function RafflePage() {
   const [searchParams] = useSearchParams();
-  const showDrumOverride = searchParams.get('draw') === '1';
 
   const { rawPhone, campaignId } = parsePhoneFromUrl(searchParams);
 
@@ -987,13 +985,6 @@ export default function RafflePage() {
               );
             })()}
           </div>
-
-          {/* Optional Live Draw Drum when explicitly requested (?draw=1) */}
-          {showDrumOverride && (
-            <div className="mb-14">
-              <RaffleDrum campaignId={activeCampaignId} />
-            </div>
-          )}
 
           {/* Server Draw Iframe Section (скрит докато не бъде изтеглен победителят на сървъра) */}
           {showDrawIframe && (

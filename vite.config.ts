@@ -9,6 +9,14 @@ export default defineConfig({
   base: '/',
   server: {
     proxy: {
+      '/tombola/draw': {
+        target: 'http://127.0.0.1:3106',
+        changeOrigin: false,
+      },
+      '/api/draw': {
+        target: 'http://127.0.0.1:3106',
+        changeOrigin: false,
+      },
       '/api-campaign': {
         target: 'https://ntaxi-campaign.st-soft.eu',
         changeOrigin: true,
@@ -18,6 +26,14 @@ export default defineConfig({
   },
   preview: {
     proxy: {
+      '/tombola/draw': {
+        target: 'http://127.0.0.1:3106',
+        changeOrigin: false,
+      },
+      '/api/draw': {
+        target: 'http://127.0.0.1:3106',
+        changeOrigin: false,
+      },
       '/api-campaign': {
         target: 'https://ntaxi-campaign.st-soft.eu',
         changeOrigin: true,

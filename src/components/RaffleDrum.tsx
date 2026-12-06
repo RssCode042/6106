@@ -1,28 +1,24 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Gift, Sparkles, Trophy, Shuffle, Volume2, VolumeX, Loader2 } from 'lucide-react';
-import { drawRaffleWinner, shuffleRaffle } from '../lib/raffleApi';
+import { Gift, Sparkles, Trophy, Shuffle, Volume2, VolumeX, Loader2, RotateCw } from 'lucide-react';
 
-interface RaffleDrumProps {
-  campaignId?: number | null;
-  authToken?: string | null;
-  demoMode?: boolean;
-  onWinnerSelected?: (winner: { phone: string; name?: string }) => void;
+export interface DrawRound {
+  prizeId: number;
+  prizeName: string;
+  requestId: string;
+  position: number;
+  state: 'pending' | 'nominated' | 'completed' | 'unallocated';
+  roundId: string | number | null;
+  winnerPhoneNumber?: string | null;
 }
 
-const FALLBACK_NUMBERS = [
-  '0887•••412',
-  '0898•••931',
-  '0879•••520',
-  '0885•••764',
-  '0894•••118',
-  '0878•••635',
-  '0889•••892',
-  '0896•••347',
-  '0877•••901',
-  '0883•••156',
-  '0895•••284',
-  '0886•••709',
-];
+interface RaffleDrumProps {
+  campaignId: number;
+  campaignName?: string;
+  round: DrawRound;
+  csrfToken: string;
+  onSessionExpired: (message?: string) => void;
+  onDrawFinished: () => Promise<void> | void;
+}
 
 const CELEBRATION_COLORS = ['#FED500', '#00ADAD', '#FFFFFF', '#FF3B6B', '#38BDF8', '#22C55E', '#F97316'];
 
@@ -43,31 +39,73 @@ interface Particle {
 
 export default function RaffleDrum({
   campaignId,
-  authToken,
-  demoMode = true,
-  onWinnerSelected,
+  campaignName,
+  round,
+  csrfToken,
+  onSessionExpired,
+  onDrawFinished,
 }: RaffleDrumProps) {
-  const [isShuffling, setIsShuffling] = useState(false);
-  const [isDrawing, setIsDrawing] = useState(false);
-  const [winner, setWinner] = useState<{ phone: string; name?: string } | null>(null);
-  const [currentDisplay, setCurrentDisplay] = useState('••••••••••');
+  const [isSpinning, setIsSpinning] = useState(false);
+  const [isShufflePending, setIsShufflePending] = useState(false);
+  const [isConfirming, setIsConfirming] = useState(false);
+  const [confirmedWinner, setConfirmedWinner] = useState<string | null>(
+    round.state === 'completed' ? round.winnerPhoneNumber || null : null
+  );
+  const [nominatedWinner, setNominatedWinner] = useState<string | null>(
+    round.state === 'nominated' ? round.winnerPhoneNumber || 'Номиниран участник' : null
+  );
+  const [activeRoundId, setActiveRoundId] = useState<string | number | null>(round.roundId);
+  const [currentDisplay, setCurrentDisplay] = useState<string>(
+    round.state === 'nominated' || round.state === 'completed'
+      ? round.winnerPhoneNumber || '••••••••••'
+      : '••••••••••'
+  );
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [serverMessage, setServerMessage] = useState<string | null>(null);
-  const [poolNumbers, setPoolNumbers] = useState<string[]>(FALLBACK_NUMBERS);
+  const [statusText, setStatusText] = useState<string | null>(null);
+  const [errorText, setErrorText] = useState<string | null>(null);
+  const [needsRetryFinish, setNeedsRetryFinish] = useState(false);
 
   const shuffleIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const decelTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const poolRef = useRef<string[]>(FALLBACK_NUMBERS);
+  const poolRef = useRef<string[]>([]);
   const poolIndexRef = useRef<number>(0);
-  const nominatedWinnerRef = useRef<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const animFrameRef = useRef<number | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
 
+  const stopSpinTimer = () => {
+    if (shuffleIntervalRef.current) {
+      clearInterval(shuffleIntervalRef.current);
+      shuffleIntervalRef.current = null;
+    }
+  };
+
+  // Reset local drum state when switching to a new round
   useEffect(() => {
-    poolRef.current = poolNumbers;
-  }, [poolNumbers]);
+    stopSpinTimer();
+    setIsSpinning(false);
+    setIsShufflePending(false);
+    setIsConfirming(false);
+    setNeedsRetryFinish(false);
+    setErrorText(null);
+    setStatusText(null);
+    setActiveRoundId(round.roundId);
+
+    if (round.state === 'nominated') {
+      const w = round.winnerPhoneNumber || 'Номиниран участник';
+      setNominatedWinner(w);
+      setConfirmedWinner(null);
+      setCurrentDisplay(w);
+    } else if (round.state === 'completed') {
+      const w = round.winnerPhoneNumber || '••••••••••';
+      setConfirmedWinner(w);
+      setNominatedWinner(null);
+      setCurrentDisplay(w);
+    } else {
+      setNominatedWinner(null);
+      setConfirmedWinner(null);
+      setCurrentDisplay('••••••••••');
+    }
+  }, [round.requestId, round.state, round.roundId, round.winnerPhoneNumber]);
 
   const getAudioCtx = useCallback((): AudioContext | null => {
     if (!soundEnabled || typeof window === 'undefined') return null;
@@ -88,7 +126,7 @@ export default function RaffleDrum({
   }, [soundEnabled]);
 
   const playBeep = useCallback(
-    (freq: number, duration: number, volume = 0.08) => {
+    (freq: number, duration: number, volume = 0.07) => {
       const ctx = getAudioCtx();
       if (!ctx) return;
       try {
@@ -109,14 +147,12 @@ export default function RaffleDrum({
     [getAudioCtx]
   );
 
-  // Synthesize triumphant fanfare + applause + firework pops
   const playVictoryCelebrationSound = useCallback(() => {
     const ctx = getAudioCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
 
     try {
-      // 1. Triumphant Brass-style Fanfare (C5 - E5 - G5 - C6)
       const notes = [
         { freq: 523.25, start: 0.0, dur: 0.18 },
         { freq: 659.25, start: 0.14, dur: 0.18 },
@@ -146,7 +182,6 @@ export default function RaffleDrum({
         osc.stop(now + n.start + n.dur + 0.02);
       });
 
-      // 2. Synthesized Crowd Applause (3.5 seconds of filtered noise + individual claps)
       const applauseDuration = 3.5;
       const sampleRate = ctx.sampleRate;
       const bufferSize = Math.floor(sampleRate * applauseDuration);
@@ -158,7 +193,6 @@ export default function RaffleDrum({
 
       const whiteNoise = ctx.createBufferSource();
       whiteNoise.buffer = noiseBuffer;
-
       const bandpass = ctx.createBiquadFilter();
       bandpass.type = 'bandpass';
       bandpass.frequency.setValueAtTime(1250, now);
@@ -176,7 +210,6 @@ export default function RaffleDrum({
       whiteNoise.start(now + 0.3);
       whiteNoise.stop(now + applauseDuration);
 
-      // 3. Firework burst pops
       [0.45, 1.05, 1.65].forEach((offset) => {
         const popBuf = ctx.createBuffer(1, Math.floor(sampleRate * 0.25), sampleRate);
         const popData = popBuf.getChannelData(0);
@@ -200,7 +233,6 @@ export default function RaffleDrum({
     }
   }, [getAudioCtx]);
 
-  // Launch Canvas Confetti + Fireworks Animation
   const launchCelebrationCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -216,10 +248,8 @@ export default function RaffleDrum({
     canvas.height = rect.height || 500;
     const W = canvas.width;
     const H = canvas.height;
-
     const particles: Particle[] = [];
 
-    // Confetti cannons from bottom-left & bottom-right
     const spawnConfettiBurst = (originX: number, originY: number, dirX: number, count: number) => {
       for (let i = 0; i < count; i++) {
         const angle = -Math.PI / 2 + dirX * (0.2 + Math.random() * 0.65);
@@ -241,7 +271,6 @@ export default function RaffleDrum({
       }
     };
 
-    // Firework radial burst
     const spawnFirework = (cx: number, cy: number, color?: string) => {
       const baseColor =
         color || CELEBRATION_COLORS[Math.floor(Math.random() * CELEBRATION_COLORS.length)];
@@ -266,19 +295,15 @@ export default function RaffleDrum({
       }
     };
 
-    // Initial confetti bursts + staggered fireworks
     spawnConfettiBurst(20, H - 10, 1, 75);
     spawnConfettiBurst(W - 20, H - 10, -1, 75);
     spawnFirework(W * 0.25, H * 0.28, '#FED500');
     setTimeout(() => spawnFirework(W * 0.75, H * 0.24, '#00ADAD'), 450);
     setTimeout(() => spawnFirework(W * 0.5, H * 0.18, '#FF3B6B'), 950);
-    setTimeout(() => {
-      spawnConfettiBurst(W * 0.5, 0, 0, 50);
-    }, 650);
+    setTimeout(() => spawnConfettiBurst(W * 0.5, 0, 0, 50), 650);
 
     const animate = () => {
       ctx.clearRect(0, 0, W, H);
-
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx;
@@ -296,7 +321,6 @@ export default function RaffleDrum({
         ctx.save();
         ctx.globalAlpha = Math.max(0, p.alpha);
         ctx.translate(p.x, p.y);
-
         if (p.kind === 'confetti') {
           ctx.rotate(p.rotation);
           ctx.fillStyle = p.color;
@@ -323,163 +347,159 @@ export default function RaffleDrum({
     animFrameRef.current = requestAnimationFrame(animate);
   }, []);
 
-  const stopTimers = () => {
-    if (shuffleIntervalRef.current) {
-      clearInterval(shuffleIntervalRef.current);
-      shuffleIntervalRef.current = null;
-    }
-    if (decelTimeoutRef.current) {
-      clearTimeout(decelTimeoutRef.current);
-      decelTimeoutRef.current = null;
-    }
-  };
-
   useEffect(() => {
     return () => {
-      stopTimers();
+      stopSpinTimer();
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
   }, []);
 
-  // Button 1: Разбъркай — команда #1 (взима масив от номера + номиниран победител) и върти циклично на бързи обороти
+  // 1. Бутон „Разбъркай“ -> POST /api/draw/shuffle (с requestId и X-CSRF-Token)
   const handleShuffle = async () => {
-    if (isDrawing) return;
+    if (isShufflePending || isSpinning || isConfirming || round.state !== 'pending') return;
 
-    stopTimers();
-    setWinner(null);
-    setServerError(null);
-    setServerMessage(null);
-    poolIndexRef.current = 0;
+    setIsShufflePending(true);
+    setErrorText(null);
+    setStatusText(null);
+    setConfirmedWinner(null);
+    setNeedsRetryFinish(false);
 
-    if (demoMode) {
-      const demoWinner = poolRef.current[Math.floor(Math.random() * poolRef.current.length)];
-      nominatedWinnerRef.current = demoWinner;
-      setIsShuffling(true);
+    try {
+      const res = await fetch('/api/draw/shuffle', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken,
+        },
+        body: JSON.stringify({ requestId: round.requestId }),
+      });
 
+      if (res.status === 401) {
+        onSessionExpired('Сесията е изтекла. Отворете страницата отново от Monitor.');
+        return;
+      }
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorText(data.message || 'Грешка при стартиране на разбъркването.');
+        return;
+      }
+
+      const phoneNumbers: string[] = Array.isArray(data.phoneNumbers) ? data.phoneNumbers : [];
+      const winnerPhone: string | null = data.winnerPhoneNumber || null;
+      const roundId: string | number | null = data.roundId ?? null;
+
+      if (!winnerPhone || !roundId) {
+        setErrorText('Невалиден отговор от сървъра (липсва победител или roundId).');
+        return;
+      }
+
+      setNominatedWinner(winnerPhone);
+      setActiveRoundId(roundId);
+
+      poolRef.current = phoneNumbers.length > 0 ? phoneNumbers : [winnerPhone];
+      poolIndexRef.current = 0;
+
+      stopSpinTimer();
+      setIsSpinning(true);
       shuffleIntervalRef.current = setInterval(() => {
         const list = poolRef.current;
         const entry = list[poolIndexRef.current % list.length];
         poolIndexRef.current = (poolIndexRef.current + 1) % list.length;
         setCurrentDisplay(entry);
         playBeep(460 + Math.random() * 180, 0.04);
-      }, 55);
-      return;
+      }, 60);
+    } catch {
+      setErrorText('Мрежова грешка при връзка със сървъра.');
+    } finally {
+      setIsShufflePending(false);
     }
-
-    setIsShuffling(true);
-    const res = await shuffleRaffle({
-      campaignId: campaignId ?? undefined,
-      bearerToken: authToken || undefined,
-    });
-
-    if (res.success && res.numbers.length > 0) {
-      poolRef.current = res.numbers;
-      setPoolNumbers(res.numbers);
-    }
-    if (res.nominatedWinner) {
-      nominatedWinnerRef.current = res.nominatedWinner;
-    }
-
-    shuffleIntervalRef.current = setInterval(() => {
-      const list = poolRef.current;
-      const entry = list[poolIndexRef.current % list.length];
-      poolIndexRef.current = (poolIndexRef.current + 1) % list.length;
-      setCurrentDisplay(entry);
-      playBeep(460 + Math.random() * 180, 0.04);
-    }, 55);
   };
 
-  // Button 2: Изтегли печеливш — спира джуркането, показва победителя и праща команда #2 за край на тегленето
-  const handleDrawWinner = async () => {
-    if (isDrawing) return;
+  // 2. Бутон „Изтегли печеливш“ -> спира анимацията, показва номинирания с „Потвърждаване…“ и вика POST /api/draw/finish
+  const handleConfirmFinish = async () => {
+    if (isConfirming || !activeRoundId || !nominatedWinner) return;
 
-    setIsDrawing(true);
-    setServerError(null);
-    setServerMessage(null);
+    stopSpinTimer();
+    setIsSpinning(false);
+    setIsConfirming(true);
+    setErrorText(null);
+    setNeedsRetryFinish(false);
+    setCurrentDisplay(nominatedWinner);
+    setStatusText('Потвърждаване…');
 
-    if (shuffleIntervalRef.current) {
-      clearInterval(shuffleIntervalRef.current);
-      shuffleIntervalRef.current = null;
-    }
+    try {
+      const res = await fetch('/api/draw/finish', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken,
+        },
+        body: JSON.stringify({ roundId: String(activeRoundId) }),
+      });
 
-    const finalizePromise = demoMode
-      ? Promise.resolve({
-          status: 'success' as const,
-          success: true,
-          campaignId: campaignId ?? 1,
-          winner:
-            nominatedWinnerRef.current ||
-            poolRef.current[Math.floor(Math.random() * poolRef.current.length)],
-          message: 'Демо теглене (без заявка към сървъра)',
-        })
-      : drawRaffleWinner({
-          campaignId: campaignId ?? undefined,
-          bearerToken: authToken || undefined,
-          duration: 2,
-        });
-
-    let speed = 75;
-    let elapsed = 0;
-    const decelDuration = 1600;
-
-    const decelerate = () => {
-      const list = poolRef.current;
-      const entry = list[poolIndexRef.current % list.length];
-      poolIndexRef.current = (poolIndexRef.current + 1) % list.length;
-      setCurrentDisplay(entry);
-      playBeep(420 + Math.random() * 120, 0.05);
-
-      elapsed += speed;
-      speed += 35;
-
-      if (elapsed < decelDuration) {
-        decelTimeoutRef.current = setTimeout(decelerate, speed);
-      } else {
-        finalizePromise.then((result) => {
-          setIsShuffling(false);
-          setIsDrawing(false);
-
-          const chosenWinner = nominatedWinnerRef.current || result.winner;
-          if (result.success && chosenWinner) {
-            const finalWinner = {
-              phone: chosenWinner,
-              name: `Победител в кампания #${result.campaignId || campaignId || 1}`,
-            };
-            setCurrentDisplay(chosenWinner);
-            setWinner(finalWinner);
-            if (result.message) setServerMessage(result.message);
-            if (onWinnerSelected) onWinnerSelected(finalWinner);
-
-            launchCelebrationCanvas();
-            playVictoryCelebrationSound();
-          } else {
-            setCurrentDisplay('••••••••••');
-            setServerError(result.message || 'Не беше получен печеливш номер от сървъра.');
-          }
-        });
+      if (res.status === 401) {
+        onSessionExpired('Сесията е изтекла. Отворете страницата отново от Monitor.');
+        return;
       }
-    };
 
-    decelTimeoutRef.current = setTimeout(decelerate, speed);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setStatusText(null);
+        setNeedsRetryFinish(true);
+        setErrorText(data.message || 'Грешка при потвърждаване. Натиснете „Повтори потвърждението“.');
+        return;
+      }
+
+      setStatusText(null);
+      setConfirmedWinner(nominatedWinner);
+      launchCelebrationCanvas();
+      playVictoryCelebrationSound();
+
+      // Refresh state to move to next prize or show completed campaign
+      await onDrawFinished();
+    } catch {
+      setStatusText(null);
+      setNeedsRetryFinish(true);
+      setErrorText('Мрежова грешка при потвърждаване. Натиснете „Повтори потвърждението“.');
+    } finally {
+      setIsConfirming(false);
+    }
   };
+
+  const canShuffle =
+    !isShufflePending &&
+    !isSpinning &&
+    !isConfirming &&
+    !needsRetryFinish &&
+    round.state === 'pending' &&
+    !nominatedWinner &&
+    !confirmedWinner;
+
+  const canFinish =
+    !isShufflePending &&
+    !isConfirming &&
+    Boolean(activeRoundId) &&
+    Boolean(nominatedWinner) &&
+    !confirmedWinner;
 
   return (
     <div className="relative overflow-hidden rounded-lg bg-gradient-to-b from-[#2A3182] via-slate-900 to-black p-6 md:p-10 border-4 border-[#FED500] shadow-2xl text-center text-white">
       {/* Confetti & Fireworks Canvas Overlay */}
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 w-full h-full pointer-events-none z-20"
-      />
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-20" />
 
-      {/* Glow decorative orbs */}
       <div className="absolute -top-12 -left-12 w-40 h-40 bg-[#FED500]/20 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-12 -right-12 w-40 h-40 bg-[#FED500]/15 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Header of drum */}
+      {/* Header */}
       <div className="relative z-10 flex items-center justify-between mb-6">
         <div className="flex items-center gap-2 text-[#FED500] font-bold uppercase tracking-wider text-xs md:text-sm">
           <Trophy className="w-5 h-5" />
-          <span>Жребий на късмета {campaignId ? `(Кампания #${campaignId})` : ''}</span>
+          <span>
+            {campaignName || `Кампания #${campaignId}`} • Позиция #{round.position}
+          </span>
         </div>
         <button
           type="button"
@@ -492,41 +512,45 @@ export default function RaffleDrum({
       </div>
 
       <h3 className="relative z-10 text-2xl md:text-3xl font-black text-[#FED500] mb-2">
-        Официално теглене на победител
+        Награда: {round.prizeName}
       </h3>
       <p className="relative z-10 text-gray-300 text-sm md:text-base max-w-md mx-auto mb-8">
-        Натиснете „Разбъркай“ за стартиране на барабана, след което „Изтегли печеливш“ за избор на победителя.
+        {round.state === 'nominated' && !isSpinning
+          ? 'Има номиниран участник от предходно разбъркване. Натиснете „Изтегли печеливш“ за потвърждение.'
+          : 'Натиснете „Разбъркай“ за стартиране, след което „Изтегли печеливш“ за потвърждаване.'}
       </p>
 
-      {/* The Drum Display */}
+      {/* Drum Display */}
       <div className="relative z-10 mx-auto max-w-lg mb-8">
         <div
           className={`absolute -inset-1 rounded-lg bg-[#FED500] blur transition-opacity duration-500 ${
-            winner ? 'opacity-90 animate-pulse' : 'opacity-45 animate-pulse'
+            confirmedWinner ? 'opacity-90 animate-pulse' : 'opacity-45 animate-pulse'
           }`}
         />
         <div
           className={`relative bg-slate-950/95 rounded-lg border-2 border-[#FED500] p-6 shadow-inner flex flex-col items-center justify-center min-h-[160px] transition-transform duration-500 ${
-            winner ? 'scale-[1.03]' : ''
+            confirmedWinner ? 'scale-[1.03]' : ''
           }`}
         >
           <span className="text-xs uppercase tracking-widest text-[#FED500]/80 mb-2 font-mono">
-            {isDrawing
-              ? 'ИЗТЕГЛЯНЕ НА ПЕЧЕЛИВШ...'
-              : isShuffling
+            {isConfirming
+              ? 'ПОТВЪРЖДАВАНЕ…'
+              : isSpinning
                 ? 'РАЗБЪРКВАНЕ НА НОМЕРАТА...'
-                : winner
-                  ? '🏆 ПЕЧЕЛИВШ НОМЕР 🏆'
-                  : 'ГОТОВНОСТ ЗА ТЕГЛЕНЕ'}
+                : confirmedWinner
+                  ? '🏆 ПОТВЪРДЕН ПЕЧЕЛИВШ 🏆'
+                  : nominatedWinner
+                    ? 'НОМИНИРАН ПЕЧЕЛИВШ (ОЧАКВА ПОТВЪРЖДЕНИЕ)'
+                    : 'ГОТОВНОСТ ЗА ТЕГЛЕНЕ'}
           </span>
           <div
             className={`text-3xl sm:text-5xl md:text-6xl font-mono font-extrabold tracking-wider text-[#FED500] drop-shadow-[0_2px_18px_rgba(254,213,0,0.6)] transition-all duration-300 ${
-              winner ? 'scale-105' : ''
+              confirmedWinner ? 'scale-105' : ''
             }`}
           >
             {currentDisplay}
           </div>
-          {winner && (
+          {confirmedWinner && (
             <div className="mt-4 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#FED500] text-[#2A3182] text-xs sm:text-sm font-black uppercase tracking-wide shadow-lg animate-bounce">
               <Sparkles className="w-4 h-4" />
               <span>Честито на печелившия!</span>
@@ -536,50 +560,53 @@ export default function RaffleDrum({
         </div>
       </div>
 
-      {serverMessage && (
-        <p className="relative z-10 text-emerald-300 text-xs sm:text-sm mb-4 font-medium">
-          {serverMessage}
-        </p>
+      {statusText && (
+        <p className="relative z-10 text-[#FED500] text-sm mb-4 font-bold">{statusText}</p>
       )}
 
-      {serverError && (
-        <p className="relative z-10 text-red-400 text-xs sm:text-sm mb-4 font-medium">
-          Грешка от сървъра: {serverError}
-        </p>
+      {errorText && (
+        <p className="relative z-10 text-red-400 text-xs sm:text-sm mb-4 font-medium">{errorText}</p>
       )}
 
-      {/* Two Action Buttons: Разбъркай & Изтегли печеливш */}
+      {/* Action Buttons */}
       <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-4">
         <button
           type="button"
           onClick={handleShuffle}
-          disabled={isDrawing}
+          disabled={!canShuffle}
           className={`w-full sm:w-auto px-7 py-4 rounded-lg font-black text-base uppercase tracking-wide transition-all flex items-center justify-center gap-2.5 border-2 ${
-            isDrawing
-              ? 'border-gray-600 bg-gray-700 text-gray-400 cursor-not-allowed'
-              : isShuffling
-                ? 'border-[#FED500] bg-[#FED500]/20 text-[#FED500] hover:bg-[#FED500]/30'
-                : 'border-[#FED500] bg-transparent text-[#FED500] hover:bg-[#FED500]/15 active:scale-95'
+            !canShuffle
+              ? 'border-gray-600 bg-gray-700/60 text-gray-400 cursor-not-allowed'
+              : 'border-[#FED500] bg-transparent text-[#FED500] hover:bg-[#FED500]/15 active:scale-95'
           }`}
         >
-          <Shuffle className={`w-5 h-5 ${isShuffling && !isDrawing ? 'animate-spin' : ''}`} />
+          {isShufflePending ? (
+            <Loader2 className="w-5 h-5 animate-spin" />
+          ) : (
+            <Shuffle className={`w-5 h-5 ${isSpinning ? 'animate-spin' : ''}`} />
+          )}
           <span>Разбъркай</span>
         </button>
 
         <button
           type="button"
-          onClick={handleDrawWinner}
-          disabled={isDrawing}
+          onClick={handleConfirmFinish}
+          disabled={!canFinish}
           className={`w-full sm:w-auto px-8 py-4 rounded-lg font-black text-base uppercase tracking-wide shadow-xl transition-all flex items-center justify-center gap-2.5 ${
-            isDrawing
-              ? 'bg-gray-600 text-gray-300 cursor-not-allowed scale-95'
+            !canFinish
+              ? 'bg-gray-600 text-gray-300 cursor-not-allowed opacity-60'
               : 'bg-[#FED500] hover:brightness-95 text-[#2A3182] hover:scale-105 active:scale-95'
           }`}
         >
-          {isDrawing ? (
+          {isConfirming ? (
             <>
               <Loader2 className="w-5 h-5 animate-spin" />
-              <span>Изтегляне...</span>
+              <span>Потвърждаване…</span>
+            </>
+          ) : needsRetryFinish ? (
+            <>
+              <RotateCw className="w-5 h-5" />
+              <span>Повтори потвърждението</span>
             </>
           ) : (
             <>

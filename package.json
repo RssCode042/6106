@@ -6,6 +6,7 @@
   "homepage": "https://6106.bg",
   "scripts": {
     "dev": "vite",
+    "draw-server": "node server/drawServer.mjs",
     "build": "vite build && node prerender.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
