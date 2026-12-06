@@ -11,7 +11,9 @@ const DIST_DIR = path.join(ROOT_DIR, 'dist');
 // Server-only configuration (NEVER expose DRAW_WEBSITE_TOKEN to client/Vite)
 const PORT = Number(process.env.DRAW_SERVER_PORT || 3106);
 const API_BASE_URL = (process.env.RAFFLE_API_URL || 'https://ntaxi-campaign.st-soft.eu').replace(/\/+$/, '');
-const DRAW_WEBSITE_TOKEN = process.env.DRAW_WEBSITE_TOKEN || '';
+const DRAW_WEBSITE_TOKEN =
+  process.env.DRAW_WEBSITE_TOKEN ||
+  'b7b2567b271973c1391304e2a955bd193710c37b7e40e66cbca4f0e9274acc83';
 const DRAW_AUDIENCE = process.env.DRAW_AUDIENCE || 'https://6106.bg';
 
 // Allowed Origins for Monitor handoff POST /tombola/draw
