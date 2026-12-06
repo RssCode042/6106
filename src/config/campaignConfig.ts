@@ -13,6 +13,7 @@ export interface CampaignConfig {
   prizeName: string;
   bannerBadge: string;
   campaignPeriod: string;
+  drawIframeUrl: string;
 }
 
 const isLocalhost =
@@ -45,4 +46,7 @@ export const CAMPAIGN_CONFIG: CampaignConfig = {
 
   // Период на кампанията в банера
   campaignPeriod: import.meta.env.VITE_RAFFLE_CAMPAIGN_PERIOD || '07.12.2026 - 07.01.2027',
+
+  // URL за вграждане на тегленето чрез iframe от сървъра
+  drawIframeUrl: import.meta.env.VITE_RAFFLE_DRAW_IFRAME_URL || '',
 };

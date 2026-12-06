@@ -18,6 +18,7 @@ import {
   Lock,
   PartyPopper,
   Award,
+  Users,
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import RaffleCountdown from '../components/RaffleCountdown';
@@ -318,30 +319,42 @@ export default function RafflePage() {
     initData && initData.status === 'success' ? getEffectiveView(initData) : null;
   const state = initData?.state;
 
+  // Показвай iframe секцията само след като тегленето е извършено на сървъра
+  const isDrawCompleted =
+    state === 'drawn' ||
+    Boolean(initData?.completedAtUtc) ||
+    Boolean(initData?.winners && initData.winners.length > 0) ||
+    checkData?.campaignStatus === 'drawn' ||
+    checkData?.campaignStatus === 'completed' ||
+    Boolean(checkData?.completedAtUtc) ||
+    Boolean(checkData?.winners && checkData.winners.length > 0);
+
   // Determine countdown parameters based on server state
   const showTopCountdown =
     !isLoadingInit &&
-    state !== 'drawn' &&
-    state !== 'cancelled' &&
-    state !== 'unavailable' &&
-    state !== 'registration_closed';
+    (isDrawCompleted ||
+      (state !== 'cancelled' && state !== 'unavailable' && state !== 'registration_closed'));
 
   const countdownTargetDate =
     state === 'not_started'
       ? initData?.startsAtUtc
       : initData?.endsAtUtc || checkData?.endsAtUtc || CAMPAIGN_CONFIG.endDate;
 
-  const countdownRemainingSeconds =
-    state === 'not_started'
+  const countdownRemainingSeconds = isDrawCompleted
+    ? 0
+    : state === 'not_started'
       ? null
       : state === 'awaiting_draw'
         ? 0
         : initData?.remainingSeconds ?? null;
 
-  const countdownLabel =
-    state === 'not_started'
+  const countdownLabel = isDrawCompleted
+    ? 'Кампанията е завършена'
+    : state === 'not_started'
       ? 'Оставащо време до старта на кампанията'
       : 'Оставащо време за записване и трупане на участия';
+
+  const showDrawIframe = isDrawCompleted && Boolean(CAMPAIGN_CONFIG.drawIframeUrl);
 
   return (
     <>
@@ -369,7 +382,7 @@ export default function RafflePage() {
                 </h1>
 
                 <div className="mt-8 md:mt-14 font-['Manrope',sans-serif] text-2xl sm:text-3xl lg:text-[34px] font-extrabold tracking-tight text-brand">
-                  {CAMPAIGN_CONFIG.campaignPeriod}
+                  {isDrawCompleted ? 'Кампанията е завършена' : CAMPAIGN_CONFIG.campaignPeriod}
                 </div>
               </div>
 
@@ -401,7 +414,8 @@ export default function RafflePage() {
                 remainingSeconds={countdownRemainingSeconds}
                 targetDate={countdownTargetDate}
                 label={countdownLabel}
-                endedText="Очаква се теглене"
+                endedText={isDrawCompleted ? 'Кампанията е завършена' : 'Очаква се теглене'}
+                showZeroWhenEnded={isDrawCompleted}
               />
             </div>
           )}
@@ -439,8 +453,93 @@ export default function RafflePage() {
               </div>
             )}
 
-            {/* Case 0: No phone yet (or invalid phone error from init) -> Phone entry lookup form */}
+            {/* Case 0: No phone yet (or invalid phone error from init) */}
             {!isLoadingInit && (!activePhone || initData?.status === 'error') && (
+              isDrawCompleted ? (
+                <div className="py-4 animate-fade-in">
+                  <div className="text-center p-6 rounded-lg bg-gray-50 dark:bg-slate-800/60 border border-gray-200 dark:border-slate-700 mb-6">
+                    <div className="w-14 h-14 bg-blue-100 dark:bg-blue-900/40 text-blue-900 dark:text-yellow-400 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <Trophy className="w-7 h-7" />
+                    </div>
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-blue-950 dark:text-white mb-2">
+                      Кампанията приключи — победителят е изтеглен!
+                    </h2>
+                    {checkData?.completedAtUtc && (
+                      <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+                        Дата на теглене: {formatBgDateTime(checkData.completedAtUtc)}
+                      </p>
+                    )}
+                  </div>
+
+                  {(checkData?.participantCount !== null && checkData?.participantCount !== undefined) ||
+                  (checkData?.entryCount !== null && checkData?.entryCount !== undefined) ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                      {checkData?.participantCount !== null && checkData?.participantCount !== undefined && (
+                        <div className="p-4 bg-yellow-50 dark:bg-yellow-950/30 rounded-lg border border-yellow-200 dark:border-yellow-800 flex items-center gap-3">
+                          <Users className="w-6 h-6 text-yellow-600 dark:text-yellow-400 flex-shrink-0" />
+                          <div>
+                            <span className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold">
+                              Общо участници
+                            </span>
+                            <p className="text-xl font-black text-blue-950 dark:text-yellow-400">
+                              {checkData.participantCount}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                      {checkData?.entryCount !== null && checkData?.entryCount !== undefined && (
+                        <div className="p-4 bg-gray-50 dark:bg-slate-800/60 rounded-lg border border-gray-200 dark:border-slate-700 flex items-center gap-3">
+                          <Ticket className="w-6 h-6 text-blue-900 dark:text-blue-300 flex-shrink-0" />
+                          <div>
+                            <span className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold">
+                              Общо участия (билети)
+                            </span>
+                            <p className="text-xl font-black text-blue-950 dark:text-white">
+                              {checkData.entryCount}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ) : null}
+
+                  <div>
+                    <h3 className="text-lg sm:text-xl font-extrabold text-blue-950 dark:text-white mb-4 flex items-center gap-2">
+                      <Trophy className="w-5 h-5 text-yellow-500" />
+                      Изтеглен победител
+                    </h3>
+                    {checkData?.winners && checkData.winners.length > 0 ? (
+                      <div className="space-y-3">
+                        {checkData.winners.map((w, idx) => {
+                          const info = renderWinnerSummary(w, idx);
+                          return (
+                            <div
+                              key={idx}
+                              className="flex flex-wrap items-center justify-between gap-2 p-4 rounded-lg bg-gradient-to-r from-yellow-50 to-amber-50/50 dark:from-slate-800 dark:to-slate-800/60 border border-yellow-200 dark:border-yellow-500/30"
+                            >
+                              <div className="flex items-center gap-3">
+                                <span className="w-8 h-8 rounded-full bg-yellow-400 text-blue-950 font-black text-sm flex items-center justify-center">
+                                  {info.place || `#${idx + 1}`}
+                                </span>
+                                <span className="font-bold text-blue-950 dark:text-white">
+                                  {info.prize}
+                                </span>
+                              </div>
+                              <span className="font-mono font-extrabold text-lg text-amber-700 dark:text-yellow-400">
+                                {info.phoneDisplay}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-gray-500 dark:text-gray-400">
+                        Победителят е изтеглен и ще бъде показан тук.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ) : (
               <div>
                 <div className="flex items-center gap-3 mb-6">
                   <div className="p-3 bg-yellow-400/20 text-yellow-600 dark:text-yellow-400 rounded-lg">
@@ -477,36 +576,8 @@ export default function RafflePage() {
                     <span>Продължи</span>
                   </button>
                 </form>
-
-                {/* If opened without phone and winners are already available from /raffle/check */}
-                {checkData?.winners && checkData.winners.length > 0 && (
-                  <div className="mt-8 pt-6 border-t border-gray-200 dark:border-slate-800">
-                    <h3 className="text-lg font-bold text-blue-950 dark:text-white mb-4 flex items-center gap-2">
-                      <Trophy className="w-5 h-5 text-yellow-500" />
-                      Изтеглени победители
-                    </h3>
-                    <div className="space-y-2">
-                      {checkData.winners.map((w, idx) => {
-                        const info = renderWinnerSummary(w, idx);
-                        return (
-                          <div
-                            key={idx}
-                            className="flex items-center justify-between p-3.5 rounded-lg bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700"
-                          >
-                            <span className="font-semibold text-sm text-blue-950 dark:text-white">
-                              {info.place ? `${info.place} ` : ''}
-                              {info.prize}
-                            </span>
-                            <span className="font-mono font-bold text-amber-600 dark:text-yellow-400">
-                              {info.phoneDisplay}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
               </div>
+              )
             )}
 
             {/* VIEW 1: REGISTER (state === 'registration_required') */}
@@ -798,6 +869,19 @@ export default function RafflePage() {
                       </div>
                     </div>
                   )}
+                  {(initData.participantCount !== null && initData.participantCount !== undefined) && (
+                    <div className="p-4 bg-gray-50 dark:bg-slate-800/60 rounded-lg border border-gray-200 dark:border-slate-700 flex items-center gap-3">
+                      <Users className="w-6 h-6 text-blue-900 dark:text-blue-300 flex-shrink-0" />
+                      <div>
+                        <span className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold">
+                          Общо участници
+                        </span>
+                        <p className="text-xl font-black text-blue-950 dark:text-white">
+                          {initData.participantCount}
+                        </p>
+                      </div>
+                    </div>
+                  )}
                   {initData.completedAtUtc && (
                     <div className="p-4 bg-gray-50 dark:bg-slate-800/60 rounded-lg border border-gray-200 dark:border-slate-700 flex items-center gap-3">
                       <Clock className="w-6 h-6 text-blue-900 dark:text-blue-300 flex-shrink-0" />
@@ -909,6 +993,36 @@ export default function RafflePage() {
             <div className="mb-14">
               <RaffleDrum campaignId={activeCampaignId} />
             </div>
+          )}
+
+          {/* Server Draw Iframe Section (скрит докато не бъде изтеглен победителят на сървъра) */}
+          {showDrawIframe && (
+            <section className="mb-12 bg-white dark:bg-slate-900 rounded-lg p-6 sm:p-8 border border-gray-100 dark:border-slate-800 shadow-md">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <div>
+                  <span className="text-xs uppercase font-extrabold tracking-widest text-accent">
+                    Теглене на наградата
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-blue-950 dark:text-white mt-0.5 flex items-center gap-2">
+                    <Trophy className="w-5 h-5 text-yellow-500" />
+                    <span>Победител и видео от тегленето</span>
+                  </h2>
+                </div>
+                <span className="text-xs text-gray-500 dark:text-gray-400">
+                  Кампания #{activeCampaignId}
+                </span>
+              </div>
+
+              <div className="w-full overflow-hidden rounded-lg border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-950">
+                <iframe
+                  src={CAMPAIGN_CONFIG.drawIframeUrl}
+                  title="Теглене на томболата - Ен Такси 6106"
+                  className="w-full min-h-[520px] md:min-h-[600px] border-0"
+                  loading="lazy"
+                  allow="autoplay; fullscreen"
+                />
+              </div>
+            </section>
           )}
 
           {/* Rules and FAQ */}

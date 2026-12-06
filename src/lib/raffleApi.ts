@@ -48,6 +48,7 @@ export interface RaffleInitResponse {
   isRegistered?: boolean;
   registeredAtUtc?: string | null;
   entryCount?: number | null;
+  participantCount?: number | null;
   serverTimeUtc?: string | null;
   startsAtUtc?: string | null;
   endsAtUtc?: string | null;
@@ -88,6 +89,14 @@ export interface RaffleDrawResponse {
   message?: string;
 }
 
+export interface RaffleShuffleResponse {
+  success: boolean;
+  numbers: string[];
+  nominatedWinner?: string;
+  totalEntries?: number;
+  message?: string;
+}
+
 export interface RaffleCheckResponse {
   status: 'success' | 'error';
   success: boolean;
@@ -97,6 +106,8 @@ export interface RaffleCheckResponse {
   endsAtUtc?: string | null;
   drawAtUtc?: string | null;
   drawId?: number | string | null;
+  entryCount?: number | null;
+  participantCount?: number | null;
   completedAtUtc?: string | null;
   winners?: Array<RaffleWinnerItem | string>;
   message?: string;
@@ -275,6 +286,7 @@ export async function initRaffle(params: {
       isRegistered: data.isRegistered,
       registeredAtUtc: data.registeredAtUtc,
       entryCount: data.entryCount,
+      participantCount: data.participantCount,
       serverTimeUtc: data.serverTimeUtc,
       startsAtUtc: data.startsAtUtc,
       endsAtUtc: data.endsAtUtc,
@@ -423,7 +435,74 @@ export async function unregisterFromRaffle(params: {
 }
 
 /**
- * 4. POST /raffle/draw
+ * 4. POST /raffle/shuffle
+ * Изпраща команда за разбъркване и по желание взима списък с маскирани номера за визуализация.
+ */
+export async function shuffleRaffle(params: {
+  campaignId?: number;
+  bearerToken?: string;
+}): Promise<RaffleShuffleResponse> {
+  const apiUrl = CAMPAIGN_CONFIG.apiBaseUrl;
+  const campaignId = params.campaignId || CAMPAIGN_CONFIG.campaignId;
+  const bearerToken = params.bearerToken || CAMPAIGN_CONFIG.bearerToken;
+
+  try {
+    const res = await fetch(`${apiUrl}/raffle/shuffle`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${bearerToken}`,
+      },
+      body: JSON.stringify({
+        campaignId,
+      }),
+    });
+
+    if (!res.ok) {
+      return { success: false, numbers: [] };
+    }
+
+    const data = await res.json().catch(() => ({}));
+    const rawList: unknown[] =
+      data.numbers || data.phones || data.participants || data.entries || [];
+
+    const numbers = Array.isArray(rawList)
+      ? rawList
+          .map((item) => {
+            if (typeof item === 'string') return item;
+            if (item && typeof item === 'object') {
+              const obj = item as Record<string, unknown>;
+              return String(
+                obj.maskedPhone || obj.phoneNumber || obj.phone || obj.last4 || ''
+              );
+            }
+            return '';
+          })
+          .filter(Boolean)
+      : [];
+
+    const nominatedWinner: string | undefined =
+      data.winner ||
+      data.winnerPhone ||
+      data.winner_phone ||
+      data.nominatedWinner ||
+      data.maskedWinner ||
+      undefined;
+
+    return {
+      success: true,
+      numbers,
+      nominatedWinner,
+      totalEntries: typeof data.totalEntries === 'number' ? data.totalEntries : undefined,
+      message: data.message,
+    };
+  } catch {
+    return { success: false, numbers: [] };
+  }
+}
+
+/**
+ * 5. POST /raffle/draw
  */
 export async function drawRaffleWinner(params: {
   campaignId?: number;
@@ -454,12 +533,39 @@ export async function drawRaffleWinner(params: {
       throw new Error(data.message || data.error || 'Грешка при провеждане на тегленето.');
     }
 
+    const firstWinnerFromList = Array.isArray(data.winners) && data.winners.length > 0
+      ? data.winners[0]
+      : null;
+
+    let winnerText: string | undefined =
+      data.winner ||
+      data.winnerPhone ||
+      data.winner_phone ||
+      data.maskedPhone ||
+      data.phoneNumber;
+
+    if (!winnerText && firstWinnerFromList) {
+      if (typeof firstWinnerFromList === 'string') {
+        winnerText = firstWinnerFromList;
+      } else if (typeof firstWinnerFromList === 'object') {
+        const w = firstWinnerFromList as RaffleWinnerItem;
+        winnerText =
+          w.maskedPhone ||
+          w.phoneNumber ||
+          w.phone ||
+          (w.last4 || w.phoneLast4 || w.winnerLast4
+            ? `•••• ${w.last4 || w.phoneLast4 || w.winnerLast4}`
+            : undefined);
+      }
+    }
+
     return {
       status: 'success',
       success: true,
       campaignId: data.campaignId || campaignId,
-      winner: data.winner || data.winnerPhone || data.winner_phone,
+      winner: winnerText,
       winners: Array.isArray(data.winners) ? data.winners : undefined,
+      message: data.message,
     };
   } catch (err: unknown) {
     const error = err as Error;
@@ -506,6 +612,8 @@ export async function checkRaffleStatus(params: {
       endsAtUtc: data.endsAtUtc,
       drawAtUtc: data.drawAtUtc,
       drawId: data.drawId,
+      entryCount: data.entryCount,
+      participantCount: data.participantCount,
       completedAtUtc: data.completedAtUtc,
       winners: Array.isArray(data.winners) ? data.winners : [],
       message: data.message,

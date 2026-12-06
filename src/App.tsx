@@ -2,7 +2,7 @@ import { useState, Suspense, lazy } from "react";
 import { Building2, Plane, MapPin, Shield, Clock, Euro, Leaf, Sparkles, CreditCard, Smartphone, PhoneCall, CheckCircle2, ArrowRight, Phone, } from 'lucide-react';
 import SEO, { mainTaxiSchema } from "./components/SEO";
 import AnalyticsTracker from "./components/AnalyticsTracker";
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link, useLocation } from "react-router-dom";
 import { LanguageProvider, useLanguage } from "./lib/LanguageContext";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -514,34 +514,43 @@ function Home() {
 }
 
 
+function AppContent() {
+  const location = useLocation();
+  const isDrawEmbed =
+    location.pathname.startsWith('/tombola/draw') ||
+    new URLSearchParams(location.search).get('embed') === '1';
+
+  return (
+    <div className="page min-h-screen bg-gray-50 text-gray-950 dark:bg-gray-950 dark:text-gray-50 translate-all duration-300">
+      {!isDrawEmbed && <Header />}
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/application" element={<ApplicationPage />} />
+          <Route path="/contact" element={<ContactUs />} />
+          <Route path="/download-app" element={<AppRedirectPage />} />
+          <Route path="/tombola" element={<RafflePage />} />
+          <Route path="/tombola/draw" element={<RaffleDrawPage />} />
+          <Route path="/terms" element={<TermsAndConditions />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
+      <AnalyticsTracker />
+      {!isDrawEmbed && <Footer />}
+      {!isDrawEmbed && <CookieConsent />}
+    </div>
+  );
+}
+
 function App() {
-
-
   return (
     <ThemeProvider>
       <LanguageProvider>
         <BrowserRouter basename="/">
           <ScrollToTop />
-          <div className="page min-h-screen bg-gray-50 text-gray-950 dark:bg-gray-950 dark:text-gray-50 translate-all duration-300">
-            <Header />
-            <Suspense fallback={<PageLoader />}>
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/services" element={<ServicesPage />} />
-                <Route path="/application" element={<ApplicationPage />} />
-                <Route path="/contact" element={<ContactUs />} />
-                <Route path="/download-app" element={<AppRedirectPage />} />
-                <Route path="/tombola" element={<RafflePage />} />
-                <Route path="/tombola/draw" element={<RaffleDrawPage />} />
-                <Route path="/terms" element={<TermsAndConditions />} />
-                <Route path="/privacy" element={<PrivacyPolicy />} />
-                <Route path="*" element={<NotFoundPage />} />
-              </Routes>
-            </Suspense>
-            <AnalyticsTracker />
-            <Footer />
-            <CookieConsent />
-          </div>
+          <AppContent />
         </BrowserRouter>
       </LanguageProvider>
     </ThemeProvider>

@@ -6,6 +6,7 @@ interface CountdownProps {
   remainingSeconds?: number | null;
   label?: string;
   endedText?: string;
+  showZeroWhenEnded?: boolean;
   onEnd?: () => void;
 }
 
@@ -14,6 +15,7 @@ export default function RaffleCountdown({
   remainingSeconds,
   label = 'Оставащо време до края на кампанията',
   endedText = 'Очаква се теглене',
+  showZeroWhenEnded = false,
   onEnd,
 }: CountdownProps) {
   const [secondsLeft, setSecondsLeft] = useState<number>(() => {
@@ -54,7 +56,7 @@ export default function RaffleCountdown({
     return () => clearInterval(timer);
   }, [targetDate, remainingSeconds, onEnd]);
 
-  if (secondsLeft <= 0) {
+  if (secondsLeft <= 0 && !showZeroWhenEnded) {
     return (
       <div className="flex justify-center">
         <div className="inline-flex items-center gap-2.5 bg-amber-500/15 dark:bg-amber-400/15 text-amber-900 dark:text-amber-300 font-bold px-6 py-3.5 rounded-lg shadow-sm border border-amber-400/50">
@@ -98,6 +100,12 @@ export default function RaffleCountdown({
           </div>
         ))}
       </div>
+      {secondsLeft <= 0 && endedText && (
+        <div className="mt-4 inline-flex items-center gap-2 bg-amber-500/15 dark:bg-amber-400/15 text-amber-900 dark:text-amber-300 font-bold px-5 py-2 rounded-lg text-xs sm:text-sm border border-amber-400/50">
+          <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+          <span>{endedText}</span>
+        </div>
+      )}
     </div>
   );
 }

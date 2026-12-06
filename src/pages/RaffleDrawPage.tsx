@@ -1,13 +1,22 @@
 import { useSearchParams, Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Gift } from 'lucide-react';
 import SEO from '../components/SEO';
 import RaffleDrum from '../components/RaffleDrum';
 import { CAMPAIGN_CONFIG } from '../config/campaignConfig';
+import { useTheme } from '../lib/ThemeContext';
+import logo from '../assets/logo.svg';
+import logoDark from '../assets/logoDark.svg';
 
 export default function RaffleDrawPage() {
   const [searchParams] = useSearchParams();
+  const { theme } = useTheme();
+
   const urlCid = searchParams.get('campaignId') || searchParams.get('campaign_id');
   const campaignId = urlCid ? Number(urlCid) : CAMPAIGN_CONFIG.campaignId;
+  const authToken = searchParams.get('token') || searchParams.get('auth_token');
+  const isLiveMode = searchParams.get('live') === '1';
+  const isInIframe = typeof window !== 'undefined' && window.self !== window.top;
+  const isEmbed = searchParams.get('embed') === '1' || isInIframe;
 
   return (
     <>
@@ -16,28 +25,39 @@ export default function RaffleDrawPage() {
         description="Официално теглене на победител в томболата на Ен Такси 6106 чрез дигитален барабан."
         canonicalUrl="https://6106.bg/tombola/draw"
       />
-      <main className="min-h-screen py-10 md:py-16 bg-gradient-to-b from-yellow-50 via-gray-50 to-white dark:from-gray-950 dark:via-slate-900 dark:to-black">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6">
-          <div className="mb-6">
-            <Link
-              to="/tombola"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-blue-950 dark:text-yellow-400 hover:underline"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Назад към страницата за томболата</span>
-            </Link>
-          </div>
+      <main className="min-h-screen py-8 md:py-12 bg-[#FED500] dark:bg-slate-950 flex items-center justify-center">
+        <div className="max-w-3xl w-full mx-auto px-4 sm:px-6">
+          {!isEmbed && (
+            <div className="mb-6">
+              <Link
+                to="/tombola"
+                className="inline-flex items-center gap-2 text-sm font-bold text-[#2A3182] dark:text-[#FED500] hover:underline"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Назад към страницата за томболата</span>
+              </Link>
+            </div>
+          )}
 
+          {/* Branded 6106.bg Header inside the iframe */}
           <div className="text-center mb-8">
-            <span className="text-xs uppercase font-extrabold tracking-widest text-accent">
-              Кампания #{campaignId} • {CAMPAIGN_CONFIG.prizeName}
+            <img
+              src={theme === 'dark' ? logoDark : logo}
+              alt="Ен Такси 6106"
+              width="140"
+              height="44"
+              className="h-10 w-auto mx-auto mb-4"
+            />
+            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-accent text-white text-xs font-extrabold uppercase tracking-wider shadow-sm">
+              <Gift className="w-3.5 h-3.5" />
+              {CAMPAIGN_CONFIG.bannerBadge} • Кампания #{campaignId}
             </span>
-            <h1 className="text-3xl sm:text-4xl font-black text-blue-950 dark:text-white mt-2">
-              Живо теглене на победител
+            <h1 className="text-3xl sm:text-4xl font-black text-[#2A3182] dark:text-[#FED500] mt-3">
+              {CAMPAIGN_CONFIG.prizeName}
             </h1>
           </div>
 
-          <RaffleDrum campaignId={campaignId} />
+          <RaffleDrum campaignId={campaignId} authToken={authToken} demoMode={!isLiveMode} />
         </div>
       </main>
     </>
