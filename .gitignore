@@ -23,3 +23,9 @@ dist-ssr
 *.sln
 *.sw?
 
+
+# ASP.NET draw backend / deployment
+server/bin/
+server/obj/
+server/appsettings.Production.json
+artifacts/

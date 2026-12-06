@@ -6,6 +6,7 @@ import path from 'path';
 const distPath = path.join(process.cwd(), 'dist');
 // Keep the unrendered app shell for fallback requests while generating routes.
 const appShell = fs.readFileSync(path.join(distPath, 'index.html'));
+fs.writeFileSync(path.join(distPath, 'app-shell.html'), appShell);
 
 const MIME_TYPES = {
   '.html': 'text/html',
