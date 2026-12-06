@@ -9,7 +9,7 @@ try {
   page.on('pageerror', e => errors.push(e.message));
   await page.setRequestInterception(true);
   page.on('request', r => {
-    if (r.url().startsWith(monitor)) r.respond({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Fake Monitor</title><body>Monitor</body>' });
+    if (r.url().startsWith(monitor)) r.respond({ status: 200, contentType: 'text/html', headers: { 'Referrer-Policy': 'strict-origin-when-cross-origin' }, body: '<!doctype html><title>Fake Monitor</title><body>Monitor</body>' });
     else if (!r.url().startsWith(site)) r.abort();
     else r.continue();
   });
